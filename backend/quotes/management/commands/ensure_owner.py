@@ -19,6 +19,11 @@ class Command(BaseCommand):
         parser.add_argument("--email", default=os.environ.get("ALIGNSOLAR_OWNER_EMAIL", "owner@alignsolar.local"))
         parser.add_argument("--full-name", default=os.environ.get("ALIGNSOLAR_OWNER_NAME", "Platform Owner"))
         parser.add_argument("--password", default=os.environ.get("ALIGNSOLAR_OWNER_PASSWORD"))
+        parser.add_argument(
+            "--if-configured",
+            action="store_true",
+            help="Skip creation silently if ALIGNSOLAR_OWNER_PASSWORD is not set.",
+        )
 
     @transaction.atomic
     def handle(self, *args, **options):
@@ -27,8 +32,12 @@ class Command(BaseCommand):
         full_name = options["full_name"].strip()
         password = options["password"]
 
-        owner_company = get_or_create_owner_company()
         existing = User.objects.filter(username=username).first()
+        if options["if_configured"] and not password and existing is None:
+            self.stdout.write("Skipping ensure_owner: ALIGNSOLAR_OWNER_PASSWORD is not set.")
+            return
+
+        owner_company = get_or_create_owner_company()
 
         if existing is None:
             if not password:
