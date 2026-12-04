@@ -1,0 +1,205 @@
+.savings-panel {
+    display: grid;
+    gap: 16px;
+}
+
+.savings-tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px;
+}
+
+.savings-tile {
+    display: grid;
+    gap: 2px;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+}
+
+.savings-tile span {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.savings-tile strong {
+    font-size: 20px;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+}
+
+.savings-tile small {
+    font-size: 12px;
+    color: var(--ink-soft);
+}
+
+.savings-tile.is-highlight {
+    background: var(--lime-soft);
+    border-color: var(--lime-line);
+}
+
+.savings-bill {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 20px;
+    padding: 12px 14px;
+    border-radius: var(--radius);
+    background: var(--paper);
+    border: 1px solid var(--line-soft);
+}
+
+.savings-bill div {
+    display: grid;
+    gap: 2px;
+}
+
+.savings-bill span {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.savings-bill strong {
+    font-size: 16px;
+    color: var(--ink);
+}
+
+.savings-bill-arrow {
+    font-size: 18px;
+    color: var(--green-link);
+}
+
+.savings-chart {
+    margin: 0;
+}
+
+.savings-chart figcaption {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 6px;
+}
+
+.savings-chart-frame {
+    position: relative;
+    overflow-x: auto;
+}
+
+.savings-chart svg {
+    display: block;
+    width: 100%;
+    min-width: 360px;
+    height: auto;
+}
+
+.savings-grid {
+    stroke: var(--line-soft);
+    stroke-width: 1;
+}
+
+.savings-axis {
+    font-size: 11px;
+    fill: var(--muted);
+}
+
+.savings-bar {
+    fill: var(--green-700);
+    transition: fill 120ms ease;
+}
+
+.savings-bar.is-hover {
+    fill: var(--green-900);
+}
+
+.savings-chart rect:focus {
+    outline: none;
+}
+
+.savings-chart rect:focus-visible {
+    outline: 2px solid var(--green-link);
+}
+
+.savings-tooltip {
+    position: absolute;
+    transform: translate(-50%, calc(-100% - 8px));
+    display: grid;
+    gap: 1px;
+    padding: 6px 9px;
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    box-shadow: 0 4px 14px rgba(21, 35, 28, 0.12);
+    font-size: 12px;
+    color: var(--ink);
+    pointer-events: none;
+    white-space: nowrap;
+}
+
+.savings-tooltip span {
+    color: var(--ink-soft);
+    font-variant-numeric: tabular-nums;
+}
+
+.savings-table-toggle {
+    margin-top: 6px;
+    font-size: 12px;
+    color: var(--ink-soft);
+}
+
+.savings-table-toggle summary {
+    cursor: pointer;
+    color: var(--green-link);
+}
+
+.savings-split {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 8px 16px;
+    margin: 0;
+}
+
+.savings-split div {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--line-soft);
+    font-size: 13px;
+}
+
+.savings-split dt {
+    color: var(--ink-soft);
+}
+
+.savings-split dd {
+    margin: 0;
+    font-weight: 600;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+}
+
+.stc-helper {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+    margin-top: 4px;
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--ink-soft);
+}
+
+.stc-helper button {
+    padding: 2px 8px;
+    border: 1px solid var(--lime-line);
+    border-radius: 999px;
+    background: var(--lime-soft);
+    color: var(--green-800);
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.stc-helper button:hover {
+    background: var(--lime);
+}

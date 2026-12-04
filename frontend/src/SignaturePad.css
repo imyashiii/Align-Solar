@@ -1,0 +1,178 @@
+.signature-pad {
+    position: relative;
+    display: grid;
+    gap: 6px;
+}
+
+.signature-pad-canvas {
+    display: block;
+    width: 100%;
+    aspect-ratio: 3 / 1;
+    border: 1.5px dashed var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+    touch-action: none;
+    cursor: crosshair;
+}
+
+.signature-pad.is-disabled .signature-pad-canvas {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.signature-pad-hint {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    transform: translate(-50%, 0);
+    margin-top: calc((100% / 3) / 2 - 10px);
+    font-size: 15px;
+    color: var(--muted);
+    pointer-events: none;
+}
+
+.signature-pad-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.signature-pad-clear {
+    border: 0;
+    background: none;
+    color: var(--green-link);
+    font-size: 13px;
+    cursor: pointer;
+    padding: 4px 6px;
+}
+
+.signature-pad-clear:disabled {
+    color: var(--muted);
+    cursor: default;
+}
+
+.signature-image {
+    display: block;
+    width: 100%;
+    max-width: 300px;
+    height: auto;
+    border-bottom: 1px solid var(--line);
+}
+
+.signature-image polyline {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.sign-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: grid;
+    place-items: center;
+    padding: 16px;
+    background: rgba(14, 31, 24, 0.45);
+}
+
+.sign-modal {
+    width: min(560px, 100%);
+    max-height: calc(100vh - 32px);
+    overflow-y: auto;
+    display: grid;
+    gap: 14px;
+    padding: 22px;
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    box-shadow: 0 18px 50px rgba(14, 31, 24, 0.25);
+}
+
+.sign-modal h2 {
+    margin: 0;
+    font-size: 20px;
+}
+
+.sign-modal p {
+    margin: 0;
+    color: var(--ink-soft);
+    font-size: 14px;
+}
+
+.sign-modal label {
+    display: grid;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
+}
+
+.sign-modal input[type='text'] {
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    font: inherit;
+    font-weight: 400;
+}
+
+.sign-modal .sign-terms {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    font-weight: 400;
+    color: var(--ink-soft);
+    line-height: 1.45;
+}
+
+.sign-modal .sign-terms input {
+    margin-top: 3px;
+}
+
+.sign-modal-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+.signed-block {
+    display: grid;
+    gap: 6px;
+}
+
+.signed-block small {
+    color: var(--muted);
+    font-size: 12px;
+    word-break: break-all;
+}
+
+.deposit-card {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 16px;
+    border-radius: var(--radius);
+    border: 1px solid var(--lime-line);
+    background: var(--lime-soft);
+}
+
+.deposit-card.is-paid {
+    border-color: var(--line);
+    background: var(--green-bg);
+}
+
+.deposit-card strong {
+    display: block;
+    font-size: 16px;
+    color: var(--ink);
+}
+
+.deposit-card span {
+    font-size: 13px;
+    color: var(--ink-soft);
+}
