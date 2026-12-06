@@ -187,7 +187,7 @@ export default function LoginScreen({ initialMode = 'login', initialInviteToken 
                             {submitting ? 'Creating account…' : 'Create account'}
                         </button>
                         <p className="auth-hint">
-                            No invite token yet? Contact AlignSolar to start your free trial.
+                            No invite token yet? Contact AlignSolar (<a href="mailto:alignsolarau@gmail.com">alignsolarau@gmail.com</a>) to start your free trial.
                         </p>
                     </form>
                 )}
