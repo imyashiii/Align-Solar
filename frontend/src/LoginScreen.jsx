@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { apiFetch } from './lib/api.js'
 
-export default function LoginScreen({ initialMode = 'login', initialInviteToken = '', onBack, onAuthenticated }) {
+export default function LoginScreen({ initialMode = 'login', initialInviteToken = '', onAuthenticated }) {
     const [mode, setMode] = useState(initialMode)
     const [username, setUsername] = useState('')
     const [password, setPassword] = useState('')
@@ -65,11 +65,9 @@ export default function LoginScreen({ initialMode = 'login', initialInviteToken 
     return (
         <div className="auth-shell">
             <section className="auth-card" aria-labelledby="auth-heading">
-                {onBack && (
-                    <button type="button" className="auth-back" onClick={onBack}>
-                        <span aria-hidden="true">←</span> Back to home
-                    </button>
-                )}
+                <a className="auth-back" href="/">
+                    <span aria-hidden="true">←</span> Back to home
+                </a>
 
                 <div className="auth-brand">
                     <div className="brand-mark">A</div>

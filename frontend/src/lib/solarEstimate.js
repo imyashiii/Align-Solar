@@ -63,6 +63,9 @@ export const DEFAULT_STC_PRICE = 38
 export const DEFAULT_BATTERY_STC_FACTOR = 6.8
 export const GRID_EMISSIONS_KG_PER_KWH = 0.68
 export const ANALYSIS_YEARS = 25
+// Yearly rise in the electricity price, which also raises the bill savings
+// every year. Used for both the payback period and the 25-year savings.
+export const DEFAULT_ESCALATION_PCT = 10
 
 function num(value, fallback = 0) {
     const n = Number(value)
@@ -183,7 +186,7 @@ export function calculateSavings({
     selfConsumptionPct,
     batteryKwh = 0,
     netCost = 0,
-    escalationPct = 3,
+    escalationPct = DEFAULT_ESCALATION_PCT,
     degradationPct = 0.5,
 }) {
     const production = Math.max(0, num(annualProductionKwh))
@@ -259,7 +262,7 @@ export function defaultSavingsSettings(state = 'NSW') {
         feedIn: String(tariff.feedIn),
         supplyCharge: String(tariff.supplyCharge),
         selfConsumptionPct: '35',
-        escalationPct: '3',
+        escalationPct: String(DEFAULT_ESCALATION_PCT),
         stcPrice: String(DEFAULT_STC_PRICE),
         batteryStcFactor: String(DEFAULT_BATTERY_STC_FACTOR),
     }

@@ -1448,6 +1448,7 @@ td {
 
 .auth-back {
     display: inline-flex;
+    text-decoration: none;
     align-items: center;
     gap: 6px;
     margin: -8px 0 14px -8px;

@@ -193,8 +193,11 @@ export default function RoofImageryPanel({
             zoomControl: true,
         })
 
+        // Esri has no zoom-19 imagery for most regional addresses and returns a
+        // "Map data not yet available" tile. Capping the native zoom at 18 makes
+        // Leaflet enlarge the zoom-18 tile instead, so zooming in always shows imagery.
         const tileLayer = L.tileLayer(SATELLITE_URL, {
-            maxNativeZoom: 19,
+            maxNativeZoom: 18,
             maxZoom: 22,
             attribution: 'Imagery © Esri',
         }).addTo(map)
