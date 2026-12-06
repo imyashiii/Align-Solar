@@ -714,6 +714,16 @@ class ProposalPdfPerformanceTests(APITestCase):
         self.assertNotIn(b"Payback", pdf)
         self.assertNotIn(b"5.4 years", pdf)
 
+    def test_pdf_has_powered_by_footer_on_every_page(self):
+        import re
+
+        from .pdf import render_proposal_pdf
+
+        pdf = render_proposal_pdf(self._payload(None))
+        pages = int(re.search(rb"/Count (\d+)", pdf).group(1))
+        self.assertGreaterEqual(pages, 1)
+        self.assertEqual(pdf.count(b"Powered by alignsolar-au.site"), pages)
+
     def test_pdf_without_performance_still_renders(self):
         from .pdf import render_proposal_pdf
 

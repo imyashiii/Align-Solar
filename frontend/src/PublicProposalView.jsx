@@ -971,6 +971,10 @@ export default function PublicProposalView({ token }) {
                         </form>
                     </div>
                 )}
+                <p className="public-powered">
+                    Powered by{' '}
+                    <a href="https://www.alignsolar-au.site" target="_blank" rel="noopener noreferrer">alignsolar-au.site</a>
+                </p>
             </main>
         </div>
     )

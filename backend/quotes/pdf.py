@@ -180,16 +180,33 @@ def text_width(value: Any, size: float, bold: bool = False) -> float:
     return sum(table.get(ord(ch), 556) for ch in _clean_text(value)) * size / 1000.0
 
 
+def _break_word(word: str, size: float, bold: bool, max_width: float) -> list[str]:
+    """Split a single unbroken token (a hash, a URL) into pieces that each fit the width."""
+    if text_width(word, size, bold) <= max_width:
+        return [word]
+    pieces: list[str] = []
+    current = ""
+    for ch in word:
+        if current and text_width(current + ch, size, bold) > max_width:
+            pieces.append(current)
+            current = ch
+        else:
+            current += ch
+    pieces.append(current)
+    return pieces
+
+
 def wrap_text(value: Any, size: float, bold: bool, max_width: float) -> list[str]:
     lines: list[str] = []
     current = ""
     for word in _clean_text(value).split():
-        candidate = f"{current} {word}" if current else word
-        if current and text_width(candidate, size, bold) > max_width:
-            lines.append(current)
-            current = word
-        else:
-            current = candidate
+        for piece in _break_word(word, size, bold, max_width):
+            candidate = f"{current} {piece}" if current else piece
+            if current and text_width(candidate, size, bold) > max_width:
+                lines.append(current)
+                current = piece
+            else:
+                current = candidate
     if current or not lines:
         lines.append(current)
     return lines
@@ -348,8 +365,9 @@ class _PdfCanvas:
         if self.y - needed < BOTTOM_Y:
             self.new_page()
 
-    def heading(self, title: str) -> None:
-        self.ensure_space(70)
+    def heading(self, title: str, keep: float = 84) -> None:
+        # `keep` is how much room the heading needs to stay with the block it introduces.
+        self.ensure_space(keep)
         self.y -= 14
         self.add(_op_text(MARGIN_X, self.y, title.upper(), size=8.2, bold=True, color=GREEN_700, spacing=0.9))
         self.y -= 18
@@ -471,6 +489,17 @@ class _PdfCanvas:
                 ops.append(_op_line(MARGIN_X, PAGE_HEIGHT - 40, PAGE_WIDTH - MARGIN_X, PAGE_HEIGHT - 40))
             ops.append(_op_line(MARGIN_X, 42, PAGE_WIDTH - MARGIN_X, 42))
             ops.append(_op_text(MARGIN_X, 28, f"{self.brand}  |  Reference {self.reference}", size=7.2, color=MUTED))
+            powered = "Powered by alignsolar-au.site"
+            ops.append(
+                _op_text(
+                    PAGE_WIDTH - MARGIN_X - text_width(powered, 7.2, bold=True),
+                    16,
+                    powered,
+                    size=7.2,
+                    bold=True,
+                    color=MUTED,
+                )
+            )
             page_label = f"Page {idx + 1} of {total_pages}"
             ops.append(
                 _op_text(
@@ -708,7 +737,7 @@ def _add_payment_schedule(canvas: _PdfCanvas, pricing: dict[str, Any], total: fl
             months = int(float(finance.get("term_months") or 0))
         except (TypeError, ValueError):
             months = 0
-        canvas.heading("Payment schedule (finance)")
+        canvas.heading("Payment schedule (finance)", keep=120)
         tiles = [("Monthly repayment", f"{_money(finance.get('monthly_repayment'))}/month", "")]
         if months > 0:
             tiles.append(("Tenure", _tenure_label(months), ""))
@@ -717,7 +746,7 @@ def _add_payment_schedule(canvas: _PdfCanvas, pricing: dict[str, Any], total: fl
 
     deposit, stock, balance = _direct_payment_schedule(total, deposit_due, pricing)
     heading = "Payment schedule (finance)" if pricing.get("payment_type") == "finance" else "Payment schedule (direct payment)"
-    canvas.heading(heading)
+    canvas.heading(heading, keep=120)
     canvas.tiles(
         [
             ("Step 1: deposit", _money(deposit), "On acceptance"),
