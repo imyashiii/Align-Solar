@@ -1446,6 +1446,30 @@ td {
     margin-top: 4px;
 }
 
+.auth-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: -8px 0 14px -8px;
+    border: 0;
+    border-radius: var(--radius-sm);
+    padding: 6px 8px;
+    color: var(--green-link);
+    background: transparent;
+    font-size: 12px;
+    font-weight: 650;
+}
+
+.auth-back:hover {
+    background: var(--lime-soft);
+}
+
+.auth-hint {
+    color: var(--muted);
+    font-size: 12px;
+    text-align: center;
+}
+
 .auth-notice {
     margin-bottom: 12px;
     border: 1px solid var(--lime-line);

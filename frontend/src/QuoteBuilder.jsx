@@ -350,15 +350,15 @@ export default function QuoteBuilder({ companyProfile, initialProposal = null, o
                             <p className="quote-intro">Who is the customer, and where will the system be installed?</p>
                             <div className="quote-form-grid">
                                 <label>
-                                    Full name
+                                    <span className="field-label">Full name<span className="required-mark" aria-hidden="true">*</span></span>
                                     <input name="customer" value={draft.details.customer} onChange={onDetailsChange} autoComplete="name" required />
                                 </label>
                                 <label>
-                                    Email
+                                    <span className="field-label">Email<span className="required-mark" aria-hidden="true">*</span></span>
                                     <input name="email" type="email" value={draft.details.email} onChange={onDetailsChange} autoComplete="email" required />
                                 </label>
                                 <label>
-                                    Phone
+                                    <span className="field-label">Phone<span className="required-mark" aria-hidden="true">*</span></span>
                                     <input name="phone" type="tel" value={draft.details.phone} onChange={onDetailsChange} autoComplete="tel" required />
                                 </label>
                                 <label>
@@ -366,11 +366,11 @@ export default function QuoteBuilder({ companyProfile, initialProposal = null, o
                                     <input name="monthlyBill" type="number" min="0" step="1" value={draft.details.monthlyBill} onChange={onDetailsChange} />
                                 </label>
                                 <label className="quote-full-width">
-                                    Installation address
+                                    <span className="field-label">Installation address<span className="required-mark" aria-hidden="true">*</span></span>
                                     <input name="address" value={draft.details.address} onChange={onDetailsChange} autoComplete="street-address" required />
                                 </label>
                                 <label>
-                                    Suburb
+                                    <span className="field-label">Suburb<span className="required-mark" aria-hidden="true">*</span></span>
                                     <input name="suburb" value={draft.details.suburb} onChange={onDetailsChange} autoComplete="address-level2" required />
                                 </label>
                                 <label>
@@ -382,7 +382,7 @@ export default function QuoteBuilder({ companyProfile, initialProposal = null, o
                                     </select>
                                 </label>
                                 <label>
-                                    Postcode
+                                    <span className="field-label">Postcode<span className="required-mark" aria-hidden="true">*</span></span>
                                     <input
                                         name="postcode"
                                         inputMode="numeric"
@@ -396,7 +396,7 @@ export default function QuoteBuilder({ companyProfile, initialProposal = null, o
                                     />
                                 </label>
                                 <label>
-                                    Electrical phase
+                                    <span className="field-label">Electrical phase<span className="required-mark" aria-hidden="true">*</span></span>
                                     <select name="electricalPhase" value={draft.details.electricalPhase} onChange={onDetailsChange} required>
                                         <option value="">Choose…</option>
                                         {PHASE_OPTIONS.map(([code, name]) => (
@@ -405,7 +405,7 @@ export default function QuoteBuilder({ companyProfile, initialProposal = null, o
                                     </select>
                                 </label>
                                 <label>
-                                    Storey
+                                    <span className="field-label">Storey<span className="required-mark" aria-hidden="true">*</span></span>
                                     <select name="storeys" value={draft.details.storeys} onChange={onDetailsChange} required>
                                         <option value="">Choose…</option>
                                         {STOREY_OPTIONS.map(([code, name]) => (
@@ -507,7 +507,7 @@ export default function QuoteBuilder({ companyProfile, initialProposal = null, o
                                     {solarEnabled && (
                                         <>
                                             <label>
-                                                Roof type
+                                                <span className="field-label">Roof type<span className="required-mark" aria-hidden="true">*</span></span>
                                                 <select name="roofType" value={draft.roof.roofType} onChange={onRoofChange} required>
                                                     <option value="">Choose…</option>
                                                     {ROOF_TYPES.map(([code, name]) => (
@@ -533,7 +533,7 @@ export default function QuoteBuilder({ companyProfile, initialProposal = null, o
                                                 </select>
                                             </label>
                                             <label>
-                                                No. of panels
+                                                <span className="field-label">No. of panels<span className="required-mark" aria-hidden="true">*</span></span>
                                                 <input name="panelCount" type="number" min="1" step="1" value={draft.roof.panelCount} onChange={onRoofChange} required />
                                             </label>
                                         </>
@@ -673,7 +673,7 @@ export default function QuoteBuilder({ companyProfile, initialProposal = null, o
                                     {draft.items.map((item) => (
                                         <div className="quote-item" key={item.id}>
                                             <label>
-                                                Item name
+                                                <span className="field-label">Item name<span className="required-mark" aria-hidden="true">*</span></span>
                                                 <input
                                                     name="name"
                                                     value={item.name}
@@ -682,7 +682,7 @@ export default function QuoteBuilder({ companyProfile, initialProposal = null, o
                                                 />
                                             </label>
                                             <label>
-                                                Quantity
+                                                <span className="field-label">Quantity<span className="required-mark" aria-hidden="true">*</span></span>
                                                 <input
                                                     name="quantity"
                                                     type="number"
@@ -845,11 +845,11 @@ export default function QuoteBuilder({ companyProfile, initialProposal = null, o
                                 {draft.prices.paymentType === 'finance' && (
                                     <>
                                         <label>
-                                            Monthly repayment (A$)
+                                            <span className="field-label">Monthly repayment (A$)<span className="required-mark" aria-hidden="true">*</span></span>
                                             <input name="financeMonthly" type="number" min="0" step="0.01" value={draft.prices.financeMonthly} onChange={onPriceChange} required />
                                         </label>
                                         <label>
-                                            Tenure (months)
+                                            <span className="field-label">Tenure (months)<span className="required-mark" aria-hidden="true">*</span></span>
                                             <input
                                                 name="financeTermMonths"
                                                 type="number"
