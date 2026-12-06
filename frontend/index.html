@@ -1,31 +1,261 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-AU">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>AlignSolar — Proposal Studio</title>
+    <title>AlignSolarAU — Solar proposals your customers can sign online</title>
     <meta
       name="description"
-      content="AlignSolar Proposal Studio — Australian solar, battery, EV charger, and heat pump quoting software with CER STC calculations, roof layout designer, PDF quotes, and online agreement signing."
+      content="AlignSolarAU Proposal Studio is Australian solar quoting software: design the system, price it with STCs shown separately, send a private link, and get the proposal signed online."
     />
+    <meta name="robots" content="index, follow" />
     <link rel="canonical" href="https://www.alignsolar-au.site/" />
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="AlignSolarAU" />
     <meta property="og:url" content="https://www.alignsolar-au.site/" />
-    <meta property="og:title" content="AlignSolar — Proposal Studio" />
+    <meta property="og:title" content="AlignSolarAU — Solar proposals your customers can sign online" />
     <meta
       property="og:description"
-      content="Australian solar, battery, and energy installation quoting software with automated CER STC calculations, roof layout designer, and online agreement signing."
+      content="Solar proposals with roof previews, STC and savings estimates, and online sign-off for Australian installers."
     />
-    <meta name="twitter:card" content="summary" />
-    <meta name="twitter:title" content="AlignSolar — Proposal Studio" />
+    <meta property="og:image" content="https://www.alignsolar-au.site/logo.svg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="AlignSolarAU — Solar proposals your customers can sign online" />
     <meta
       name="twitter:description"
-      content="Australian solar and battery proposal studio with CER STC rebates, interactive roof designer, and e-signature agreements."
+      content="Australian solar proposal software with STC and savings estimates, roof previews and online sign-off."
     />
+    <link rel="stylesheet" href="/src/site/site.css" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Organization",
+            "@id": "https://www.alignsolar-au.site/#organization",
+            "name": "AlignSolarAU",
+            "url": "https://www.alignsolar-au.site/",
+            "logo": "https://www.alignsolar-au.site/logo.svg"
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://www.alignsolar-au.site/#website",
+            "url": "https://www.alignsolar-au.site/",
+            "name": "AlignSolarAU Proposal Studio",
+            "publisher": { "@id": "https://www.alignsolar-au.site/#organization" },
+            "inLanguage": "en-AU"
+          }
+        ]
+      }
+    </script>
   </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
+  <body id="top">
+    <div class="lp-shell">
+      <!-- @include partials/header.html -->
+
+      <main id="main">
+        <section class="lp-hero">
+          <div class="lp-container lp-hero-inner">
+            <a class="lp-announce" href="/calculator">
+              <span class="lp-announce-tag">New</span>
+              Free savings and STC calculator, with a link you can share
+              <span aria-hidden="true">→</span>
+            </a>
+
+            <h1>
+              Solar proposals your customers can review and sign <span>online.</span>
+            </h1>
+            <p class="lp-hero-sub">
+              Design the system, price it with rebates shown separately, and send a private link.
+              Your customer reviews the proposal, signs it and can pay a deposit.
+            </p>
+
+            <div class="lp-hero-actions">
+              <a class="lp-cta lp-cta-large" href="/signup">Start free trial <span aria-hidden="true">→</span></a>
+              <a class="lp-ghost-button lp-cta-large" href="/calculator">Try the calculator</a>
+            </div>
+
+            <p class="lp-trust">
+              <span class="lp-trust-check" aria-hidden="true">✓</span>
+              Invitation-based accounts · One private workspace per company · Prices in AUD
+            </p>
+
+            <div class="lp-preview" aria-hidden="true">
+              <div class="lp-preview-bar">
+                <span></span><span></span><span></span>
+                <strong>Overview</strong>
+              </div>
+              <div class="lp-preview-body">
+                <div class="lp-preview-stats">
+                  <div><small>Saved proposals</small><strong>24</strong></div>
+                  <div><small>Awaiting customer</small><strong>6</strong></div>
+                  <div><small>Accepted</small><strong>9</strong></div>
+                  <div><small>Estimated value</small><strong>A$1.2M</strong></div>
+                </div>
+                <div class="lp-preview-chart">
+                  <div class="lp-preview-chart-head">
+                    <span>Monthly production</span>
+                    <em>Example figures</em>
+                  </div>
+                  <div class="lp-preview-bars">
+                    <div class="lp-preview-bar-col"><div class="lp-preview-bar-fill" style="height: 42%"></div><span>J</span></div>
+                    <div class="lp-preview-bar-col"><div class="lp-preview-bar-fill" style="height: 50%"></div><span>F</span></div>
+                    <div class="lp-preview-bar-col"><div class="lp-preview-bar-fill" style="height: 62%"></div><span>M</span></div>
+                    <div class="lp-preview-bar-col"><div class="lp-preview-bar-fill" style="height: 74%"></div><span>A</span></div>
+                    <div class="lp-preview-bar-col"><div class="lp-preview-bar-fill" style="height: 86%"></div><span>M</span></div>
+                    <div class="lp-preview-bar-col"><div class="lp-preview-bar-fill" style="height: 92%"></div><span>J</span></div>
+                    <div class="lp-preview-bar-col"><div class="lp-preview-bar-fill" style="height: 96%"></div><span>J</span></div>
+                    <div class="lp-preview-bar-col"><div class="lp-preview-bar-fill" style="height: 90%"></div><span>A</span></div>
+                    <div class="lp-preview-bar-col"><div class="lp-preview-bar-fill" style="height: 76%"></div><span>S</span></div>
+                    <div class="lp-preview-bar-col"><div class="lp-preview-bar-fill" style="height: 60%"></div><span>O</span></div>
+                    <div class="lp-preview-bar-col"><div class="lp-preview-bar-fill" style="height: 46%"></div><span>N</span></div>
+                    <div class="lp-preview-bar-col"><div class="lp-preview-bar-fill" style="height: 38%"></div><span>D</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="lp-section lp-section-muted" aria-labelledby="tools-heading">
+          <div class="lp-container">
+            <div class="lp-section-head">
+              <p class="lp-eyebrow">Free tools</p>
+              <h2 id="tools-heading">Work out the numbers before you visit the roof.</h2>
+            </div>
+            <div class="lp-card-grid is-four">
+              <a class="lp-card is-featured" href="/calculator">
+                <span class="lp-card-tag">Free, no sign-up</span>
+                <h3>Savings and STC calculator</h3>
+                <p>Estimate generation, bill savings, payback and 25-year savings with yearly price rises. Share the result as a link.</p>
+                <span class="lp-card-link">Open the calculator →</span>
+              </a>
+              <a class="lp-card" href="/solutions#time-savings">
+                <span class="lp-card-tag">For installers</span>
+                <h3>Time-savings estimator</h3>
+                <p>Enter how many quotes you do and how long each takes. See the hours and dollars that faster quoting could return.</p>
+                <span class="lp-card-link">Estimate your time →</span>
+              </a>
+              <a class="lp-card" href="/sample-proposal">
+                <span class="lp-card-tag is-soon">Illustrative</span>
+                <h3>Sample proposal</h3>
+                <p>See the customer view of a proposal, from the system and price to the savings and signature block.</p>
+                <span class="lp-card-link">View the sample →</span>
+              </a>
+              <a class="lp-card" href="/faq">
+                <span class="lp-card-tag">Answers</span>
+                <h3>Questions, answered</h3>
+                <p>How accounts work, what the estimates include, what is still in testing and how customers sign.</p>
+                <span class="lp-card-link">Read the FAQ →</span>
+              </a>
+            </div>
+          </div>
+        </section>
+
+        <section class="lp-section" id="features" aria-labelledby="features-heading">
+          <div class="lp-container">
+            <div class="lp-section-head">
+              <p class="lp-eyebrow">Everything in one proposal</p>
+              <h2 id="features-heading">From the roof to the signature, without switching tools.</h2>
+            </div>
+            <div class="lp-feature-grid">
+              <article class="lp-feature-card">
+                <span class="lp-feature-index">01</span>
+                <h3><a href="/product#roof">Roof and layout</a></h3>
+                <p>Plan panel placement on a satellite roof preview before you price anything. Automated roof measurement is still in testing.</p>
+              </article>
+              <article class="lp-feature-card">
+                <span class="lp-feature-index">02</span>
+                <h3><a href="/product#pricing-build">Equipment and pricing</a></h3>
+                <p>Add panels, inverters, batteries and optional extras. Rebate and STC estimates are entered by hand and shown apart from the system price.</p>
+              </article>
+              <article class="lp-feature-card">
+                <span class="lp-feature-index">03</span>
+                <h3><a href="/product#savings">Savings at a glance</a></h3>
+                <p>Monthly production and savings estimates sit beside the price, so your customer sees the value in the same place.</p>
+              </article>
+              <article class="lp-feature-card">
+                <span class="lp-feature-index">04</span>
+                <h3><a href="/product#sign-off">Sign-off and deposit</a></h3>
+                <p>Customers review the proposal on a private link, sign on screen and can pay a deposit online once the proposal is signed.</p>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <section class="lp-section lp-section-muted" id="how-it-works" aria-labelledby="how-heading">
+          <div class="lp-container">
+            <div class="lp-section-head">
+              <p class="lp-eyebrow">How it works</p>
+              <h2 id="how-heading">Three steps from first call to a signed proposal.</h2>
+            </div>
+            <ol class="lp-steps">
+              <li class="lp-step">
+                <span class="lp-step-number">1</span>
+                <h3>Enter the customer and site</h3>
+                <p>Add the customer details and the property they want to fit a system to.</p>
+              </li>
+              <li class="lp-step">
+                <span class="lp-step-number">2</span>
+                <h3>Design the system and price it</h3>
+                <p>Build the array, choose equipment, and review the pricing and estimates before you send anything.</p>
+              </li>
+              <li class="lp-step">
+                <span class="lp-step-number">3</span>
+                <h3>Send the link and follow it through</h3>
+                <p>Proposals move from Draft to Awaiting customer, then to Accepted or Signed, so you always know where each one stands.</p>
+              </li>
+            </ol>
+          </div>
+        </section>
+
+        <section class="lp-workspaces" id="workspaces" aria-labelledby="teams-heading">
+          <div class="lp-container lp-workspaces-inner">
+            <div>
+              <p class="lp-eyebrow lp-eyebrow-light">Built for teams</p>
+              <h2 id="teams-heading">Each company gets its own workspace.</h2>
+              <p>
+                Proposals, customer details and staff accounts stay separate between companies.
+                People join by invitation, so only the staff you add can see your work.
+              </p>
+            </div>
+            <ul class="lp-workspace-points">
+              <li><strong>Isolated data</strong><span>Each company sees only its own proposals.</span></li>
+              <li><strong>Invitation-only access</strong><span>Accounts are created from an invite token.</span></li>
+              <li><strong>Bin and recovery</strong><span>Deleted proposals can be restored before they are removed for good.</span></li>
+            </ul>
+          </div>
+        </section>
+
+        <section class="lp-section" id="pricing" aria-labelledby="pricing-heading">
+          <div class="lp-container">
+            <div class="lp-section-head">
+              <p class="lp-eyebrow">Pricing</p>
+              <h2 id="pricing-heading">Start with a trial, then set up your company plan.</h2>
+              <p class="lp-section-sub">
+                Plans are confirmed when your workspace is set up. Pricing is not shown here until it is final.
+              </p>
+            </div>
+            <div class="lp-plan-grid">
+              <article class="lp-plan">
+                <p class="lp-plan-name">Free trial</p>
+                <p class="lp-plan-copy">Explore the workspace and build a proposal for a real customer before you commit.</p>
+                <a class="lp-cta" href="/signup">Start free trial</a>
+              </article>
+              <article class="lp-plan is-featured">
+                <p class="lp-plan-name">Company plan</p>
+                <p class="lp-plan-copy">A private workspace for your team, with staff accounts added by invitation.</p>
+                <a class="lp-ghost-button" href="/pricing">See what is included</a>
+              </article>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- @include partials/footer.html -->
+    </div>
+
+    <script type="module" src="/src/site/site.js"></script>
   </body>
 </html>

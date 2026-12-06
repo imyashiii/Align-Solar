@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en-AU">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Free solar savings and STC calculator for Australia | AlignSolarAU</title>
+    <meta
+      name="description"
+      content="Estimate solar generation, bill savings, payback and 25-year savings, plus STC value for solar and batteries. Free, no sign-up, and shareable by link."
+    />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://www.alignsolar-au.site/calculator" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="AlignSolarAU" />
+    <meta property="og:url" content="https://www.alignsolar-au.site/calculator" />
+    <meta property="og:title" content="Free solar savings and STC calculator for Australia | AlignSolarAU" />
+    <meta
+      property="og:description"
+      content="Estimate solar savings, payback and STC value for an Australian home. Free, no sign-up, shareable by link."
+    />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Free solar savings and STC calculator for Australia | AlignSolarAU" />
+    <meta
+      name="twitter:description"
+      content="Estimate solar savings, payback and STC value for an Australian home. Free and shareable by link."
+    />
+    <link rel="stylesheet" href="/src/site/site.css" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "AlignSolarAU solar savings and STC calculator",
+        "url": "https://www.alignsolar-au.site/calculator",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Any modern web browser",
+        "isAccessibleForFree": true,
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "AUD" },
+        "inLanguage": "en-AU"
+      }
+    </script>
+  </head>
+  <body id="top">
+    <div class="lp-shell">
+      <!-- @include partials/header.html active="calculator" -->
+
+      <main id="main">
+        <section class="lp-page-hero">
+          <div class="lp-container">
+            <nav class="lp-crumbs" aria-label="Breadcrumb">
+              <a href="/">Home</a><span aria-hidden="true">/</span><span>Calculator</span>
+            </nav>
+            <p class="lp-eyebrow" style="margin-top: 18px">Free tool</p>
+            <h1>Solar savings and STC calculator.</h1>
+            <p>
+              Estimate what a system could save an Australian home, and how long it takes to pay back. Change any
+              input and the results update. Copy the link to share this exact estimate.
+            </p>
+          </div>
+        </section>
+
+        <section class="lp-container">
+          <div class="lp-calc">
+            <form class="lp-calc-form" id="calc-form" aria-label="Estimate inputs">
+              <fieldset class="lp-fieldset">
+                <legend>Location and system</legend>
+                <div class="lp-field-grid">
+                  <label class="lp-field">
+                    Postcode
+                    <input class="lp-input" name="pc" value="2000" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="postal-code" />
+                    <small>Sets the CER zone for generation and STCs.</small>
+                  </label>
+                  <label class="lp-field">
+                    State
+                    <select class="lp-input" name="st">
+                      <option value="NSW" selected>New South Wales</option>
+                      <option value="VIC">Victoria</option>
+                      <option value="QLD">Queensland</option>
+                      <option value="WA">Western Australia</option>
+                      <option value="SA">South Australia</option>
+                      <option value="TAS">Tasmania</option>
+                      <option value="ACT">Australian Capital Territory</option>
+                      <option value="NT">Northern Territory</option>
+                    </select>
+                  </label>
+                  <label class="lp-field">
+                    System size (kW)
+                    <input class="lp-input" name="kw" type="number" min="0" max="100" step="0.1" value="6.6" inputmode="decimal" />
+                  </label>
+                  <label class="lp-field">
+                    Battery (usable kWh)
+                    <input class="lp-input" name="bat" type="number" min="0" max="50" step="0.5" value="0" inputmode="decimal" />
+                    <small>Leave at 0 for solar only.</small>
+                  </label>
+                  <label class="lp-field">
+                    Roof direction
+                    <select class="lp-input" name="face">
+                      <option value="N" selected>North</option>
+                      <option value="NE">North-east</option>
+                      <option value="NW">North-west</option>
+                      <option value="E">East</option>
+                      <option value="W">West</option>
+                      <option value="EW">East / west split</option>
+                      <option value="SE">South-east</option>
+                      <option value="SW">South-west</option>
+                      <option value="S">South</option>
+                      <option value="FLAT">Flat / tilt frames</option>
+                    </select>
+                  </label>
+                  <label class="lp-field">
+                    Shading
+                    <select class="lp-input" name="shade">
+                      <option value="none" selected>Little or none</option>
+                      <option value="partial">Some shading</option>
+                      <option value="heavy">Heavy shading</option>
+                    </select>
+                  </label>
+                </div>
+              </fieldset>
+
+              <fieldset class="lp-fieldset">
+                <legend>Bill and tariff</legend>
+                <div class="lp-field-grid">
+                  <label class="lp-field">
+                    Average monthly bill (A$)
+                    <input class="lp-input" name="bill" type="number" min="0" step="1" value="250" inputmode="numeric" />
+                  </label>
+                  <label class="lp-field">
+                    Self-use share (%)
+                    <input class="lp-input" name="self" type="number" min="0" max="100" step="1" value="35" inputmode="numeric" />
+                    <small>Solar you use at home as it is made.</small>
+                  </label>
+                  <label class="lp-field">
+                    Import rate (A$/kWh)
+                    <input class="lp-input" name="imp" type="number" min="0" step="0.01" value="0.33" inputmode="decimal" />
+                  </label>
+                  <label class="lp-field">
+                    Feed-in tariff (A$/kWh)
+                    <input class="lp-input" name="fit" type="number" min="0" step="0.01" value="0.05" inputmode="decimal" />
+                  </label>
+                  <label class="lp-field">
+                    Supply charge (A$/day)
+                    <input class="lp-input" name="sup" type="number" min="0" step="0.01" value="1.10" inputmode="decimal" />
+                  </label>
+                </div>
+                <p class="lp-section-sub" style="font-size: 13px; margin: 0">
+                  Rates start at typical values for your state. Replace them with the rates on your own bill.
+                </p>
+              </fieldset>
+
+              <fieldset class="lp-fieldset">
+                <legend>Price and rebates</legend>
+                <div class="lp-field-grid">
+                  <label class="lp-field">
+                    System price before STCs (A$)
+                    <input class="lp-input" name="price" type="number" min="0" step="100" value="8500" inputmode="numeric" />
+                    <small>Example price. Use your own quote.</small>
+                  </label>
+                  <label class="lp-field">
+                    STC price (A$)
+                    <input class="lp-input" name="stc" type="number" min="0" step="0.5" value="38" inputmode="decimal" />
+                    <small>Check the current market price.</small>
+                  </label>
+                  <label class="lp-field">
+                    Yearly electricity price rise (%)
+                    <input class="lp-input" name="esc" type="number" min="0" max="30" step="0.5" value="10" inputmode="decimal" />
+                    <small>Applied to bill savings each year.</small>
+                  </label>
+                </div>
+              </fieldset>
+            </form>
+
+            <aside class="lp-results" id="results" aria-label="Estimate results" aria-live="polite">
+              <div class="lp-results-head">
+                <h2>Your estimate</h2>
+                <span data-out="zone">CER zone</span>
+              </div>
+
+              <div class="lp-tiles">
+                <div class="lp-tile">
+                  <span>Yearly generation</span>
+                  <strong data-out="annual">—</strong>
+                  <small data-out="daily">—</small>
+                </div>
+                <div class="lp-tile">
+                  <span>First-year savings</span>
+                  <strong data-out="year1">—</strong>
+                  <small data-out="monthly">—</small>
+                </div>
+                <div class="lp-tile is-highlight">
+                  <span>Payback period</span>
+                  <strong data-out="payback">—</strong>
+                  <small data-out="paybackNote">—</small>
+                </div>
+                <div class="lp-tile">
+                  <span>25-year savings</span>
+                  <strong data-out="save25">—</strong>
+                  <small data-out="save25Note">—</small>
+                </div>
+              </div>
+
+              <div class="lp-bill">
+                <div>
+                  <span>Bill now</span>
+                  <strong data-out="billBefore">—</strong>
+                </div>
+                <span class="lp-bill-arrow" aria-hidden="true">→</span>
+                <div>
+                  <span>Estimated bill with solar</span>
+                  <strong data-out="billAfter">—</strong>
+                </div>
+              </div>
+
+              <dl class="lp-kv">
+                <div><dt>System price</dt><dd data-out="priceSystem">—</dd></div>
+                <div><dt>STC value (solar and battery)</dt><dd data-out="stcTotal">—</dd></div>
+                <div><dt>Price after STCs</dt><dd data-out="priceNet">—</dd></div>
+                <div><dt>Solar STCs</dt><dd data-out="stcSolar">—</dd></div>
+                <div><dt>Battery STCs</dt><dd data-out="stcBattery">—</dd></div>
+              </dl>
+
+              <div>
+                <div class="lp-chart-head">
+                  <span>Monthly generation</span>
+                  <em>Estimate</em>
+                </div>
+                <div data-chart></div>
+              </div>
+
+              <dl class="lp-kv">
+                <div><dt>Used in your home</dt><dd data-out="selfUsed">—</dd></div>
+                <div><dt>Stored and used at night</dt><dd data-out="batteryUsed">—</dd></div>
+                <div><dt>Sent to the grid</dt><dd data-out="exported">—</dd></div>
+                <div><dt>Share of your usage covered</dt><dd data-out="covered">—</dd></div>
+                <div><dt>CO₂ avoided each year</dt><dd data-out="co2">—</dd></div>
+              </dl>
+
+              <p class="lp-note" data-out="assumptions">
+                Estimates use Clean Energy Regulator zone ratings. They are not a quote.
+              </p>
+
+              <div class="lp-share">
+                <button class="lp-ghost-button" type="button" data-share>Copy link to this estimate</button>
+                <span class="lp-status" data-share-status role="status"></span>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <section class="lp-section lp-section-muted">
+          <div class="lp-container">
+            <div class="lp-card-grid">
+            <article class="lp-card">
+              <h3>How generation is worked out</h3>
+              <p>
+                The system size is multiplied by the CER zone rating for the postcode. Roof direction and shading
+                adjust that figure, and the result is spread across the months with a summer-peak pattern.
+              </p>
+            </article>
+            <article class="lp-card">
+              <h3>How the STCs are worked out</h3>
+              <p>
+                Solar STCs use the zone rating and the number of deeming years left. Battery STCs apply to usable
+                capacity, using the current factor. Multiply by your STC price to get the value.
+              </p>
+            </article>
+            <article class="lp-card">
+              <h3>How the savings are worked out</h3>
+              <p>
+                Solar you use directly, and battery energy you use at night, avoid the import rate. Exports earn the
+                feed-in tariff. Savings rise each year by your price rise and fall with panel degradation.
+              </p>
+            </article>
+            </div>
+          </div>
+        </section>
+
+        <section class="lp-final">
+          <div class="lp-container lp-final-inner">
+            <h2>Turn an estimate into a proposal.</h2>
+            <p>The calculator is a quick check. The proposal builder prices the system, produces the estimate and sends the link.</p>
+            <div class="lp-hero-actions">
+              <a class="lp-cta lp-cta-large" href="/signup">Start free trial <span aria-hidden="true">→</span></a>
+              <a class="lp-ghost-button lp-cta-large" href="/sample-proposal">See a sample proposal</a>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- @include partials/footer.html -->
+    </div>
+
+    <script type="module" src="/src/site/site.js"></script>
+    <script type="module" src="/src/site/calculator.js"></script>
+  </body>
+</html>

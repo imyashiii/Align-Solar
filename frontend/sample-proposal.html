@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en-AU">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sample solar proposal (illustrative) | AlignSolarAU</title>
+    <meta
+      name="description"
+      content="An illustrative sample of a solar proposal: system, generation, savings, STC-adjusted price and the customer signature block. Not a real quote."
+    />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://www.alignsolar-au.site/sample-proposal" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="AlignSolarAU" />
+    <meta property="og:url" content="https://www.alignsolar-au.site/sample-proposal" />
+    <meta property="og:title" content="Sample solar proposal (illustrative) | AlignSolarAU" />
+    <meta
+      property="og:description"
+      content="An illustrative solar proposal showing what a customer sees: system, savings, price and signature."
+    />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Sample solar proposal (illustrative) | AlignSolarAU" />
+    <meta
+      name="twitter:description"
+      content="An illustrative solar proposal showing what a customer sees: system, savings, price and signature."
+    />
+    <link rel="stylesheet" href="/src/site/site.css" />
+  </head>
+  <body id="top">
+    <div class="lp-shell">
+      <!-- @include partials/header.html -->
+
+      <main id="main">
+        <section class="lp-page-hero">
+          <div class="lp-container">
+            <nav class="lp-crumbs" aria-label="Breadcrumb">
+              <a href="/">Home</a><span aria-hidden="true">/</span><a href="/product">Product</a><span aria-hidden="true">/</span><span>Sample proposal</span>
+            </nav>
+            <p class="lp-eyebrow" style="margin-top: 18px">Illustrative</p>
+            <h1>What a customer sees in a proposal.</h1>
+            <p>
+              This sample shows the layout a customer receives: the system, the estimated savings, the price after
+              STCs and the signature block. The figures come from the same estimate engine as the app.
+            </p>
+          </div>
+        </section>
+
+        <section class="lp-container">
+          <div class="lp-banner" role="note">
+            <span><strong>Illustrative example.</strong> This is not a real quote, customer or agreement. The inputs are sample values.</span>
+            <a class="lp-ghost-button" href="/calculator">Change the inputs in the calculator</a>
+          </div>
+
+          <article class="lp-doc" aria-label="Sample proposal">
+            <header class="lp-doc-head">
+              <div>
+                <h2>Solar proposal</h2>
+                <p>Prepared for: Sample customer, Example Street, NSW 2000</p>
+              </div>
+              <span class="lp-doc-tag">Sample only</span>
+            </header>
+
+            <div class="lp-doc-grid">
+              <section class="lp-doc-section">
+                <h3>Your system</h3>
+                <dl class="lp-kv">
+                  <div><dt>Panels</dt><dd>16 × 415 W (6.64 kW)</dd></div>
+                  <div><dt>Battery</dt><dd>10 kWh usable</dd></div>
+                  <div><dt>Roof</dt><dd>North-facing, little or no shading</dd></div>
+                  <div><dt>Location</dt><dd data-out="zone">CER zone</dd></div>
+                </dl>
+              </section>
+              <section class="lp-doc-section">
+                <h3>Your generation</h3>
+                <dl class="lp-kv">
+                  <div><dt>Yearly generation</dt><dd data-out="annual">—</dd></div>
+                  <div><dt>Average per day</dt><dd data-out="daily">—</dd></div>
+                  <div><dt>Used in your home</dt><dd data-out="selfUsed">—</dd></div>
+                  <div><dt>Share of your usage covered</dt><dd data-out="covered">—</dd></div>
+                </dl>
+              </section>
+            </div>
+
+            <section class="lp-doc-section">
+              <h3>Your savings</h3>
+              <div class="lp-tiles">
+                <div class="lp-tile">
+                  <span>First-year savings</span>
+                  <strong data-out="year1">—</strong>
+                  <small data-out="monthly">—</small>
+                </div>
+                <div class="lp-tile is-highlight">
+                  <span>Payback period</span>
+                  <strong data-out="payback">—</strong>
+                  <small data-out="paybackNote">—</small>
+                </div>
+                <div class="lp-tile">
+                  <span>25-year savings</span>
+                  <strong data-out="save25">—</strong>
+                  <small data-out="save25Note">—</small>
+                </div>
+                <div class="lp-tile">
+                  <span>Estimated bill with solar</span>
+                  <strong data-out="billAfter">—</strong>
+                  <small data-out="billBefore">—</small>
+                </div>
+              </div>
+            </section>
+
+            <section class="lp-doc-section">
+              <div class="lp-chart-head">
+                <span>Monthly generation</span>
+                <em>Estimate</em>
+              </div>
+              <div data-chart></div>
+            </section>
+
+            <div class="lp-doc-grid">
+              <section class="lp-doc-section">
+                <h3>Price</h3>
+                <dl class="lp-kv">
+                  <div><dt>System price before STCs</dt><dd data-out="priceSystem">—</dd></div>
+                  <div><dt>STC value (solar and battery)</dt><dd data-out="stcTotal">—</dd></div>
+                  <div><dt>Price after STCs</dt><dd data-out="priceNet">—</dd></div>
+                </dl>
+              </section>
+              <section class="lp-doc-section">
+                <h3>How the figures are worked out</h3>
+                <p data-out="assumptions">Estimates use Clean Energy Regulator zone ratings. They are not a quote.</p>
+              </section>
+            </div>
+
+            <section class="lp-doc-section">
+              <h3>Acceptance</h3>
+              <p>
+                In a real proposal the customer reviews these figures on a private link, signs on screen, and can pay
+                a deposit once the proposal is signed.
+              </p>
+              <div class="lp-sig-grid" style="margin-top: 22px">
+                <div class="lp-sig-line">Customer signature (sample, not active)</div>
+                <div class="lp-sig-line">Date</div>
+              </div>
+              <div class="lp-hero-actions" style="justify-content: flex-start; margin-top: 22px">
+                <button class="lp-cta" type="button" disabled>Accept and sign (sample only)</button>
+              </div>
+            </section>
+          </article>
+        </section>
+
+        <section class="lp-final">
+          <div class="lp-container lp-final-inner">
+            <h2>Build one for a real customer.</h2>
+            <p>Start a free trial and build your first proposal for a customer you are already working with.</p>
+            <div class="lp-hero-actions">
+              <a class="lp-cta lp-cta-large" href="/signup">Start free trial <span aria-hidden="true">→</span></a>
+              <a class="lp-ghost-button lp-cta-large" href="/faq">Read the FAQ</a>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- @include partials/footer.html -->
+    </div>
+
+    <script type="module" src="/src/site/site.js"></script>
+    <script type="module" src="/src/site/sample-proposal.js"></script>
+  </body>
+</html>

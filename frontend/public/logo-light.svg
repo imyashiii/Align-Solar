@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1150 170" role="img" aria-labelledby="logo-title">
+  <title id="logo-title">AlignSolarAU</title>
+  <polygon fill="#ffffff" points="0,164 115,0 150,0 195,79 130,50 55,164"/>
+  <path fill="#86c95a" d="M95,160 C120,110 180,90 232,94 C200,122 160,160 95,160 Z"/>
+  <path fill="none" stroke="#0f3b2a" stroke-width="3" d="M112,152 C150,125 190,108 222,101"/>
+  <text x="280" y="136" font-family="Inter, Arial, sans-serif" font-weight="700" font-size="140" fill="#ffffff" textLength="683" lengthAdjust="spacingAndGlyphs">AlignSolar</text>
+  <text x="963" y="136" font-family="Inter, Arial, sans-serif" font-weight="700" font-size="140" fill="#86c95a" textLength="187" lengthAdjust="spacingAndGlyphs">AU</text>
+</svg>

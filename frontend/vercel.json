@@ -1,12 +1,13 @@
 {
+  "cleanUrls": true,
   "rewrites": [
     {
       "source": "/api/(.*)",
       "destination": "https://alignsolar-db.onrender.com/api/$1"
     },
-    {
-      "source": "/((?!api/|assets/|.*\\..*).*)",
-      "destination": "/index.html"
-    }
+    { "source": "/app", "destination": "/app/index.html" },
+    { "source": "/p/(.*)", "destination": "/app/index.html" },
+    { "source": "/login", "destination": "/app/index.html" },
+    { "source": "/signup", "destination": "/app/index.html" }
   ]
 }

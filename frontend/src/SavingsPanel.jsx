@@ -122,6 +122,7 @@ export default function SavingsPanel({ performance, audience = 'installer' }) {
 
     const { production, savings } = performance
     const payback = savings?.paybackYears
+    const escalationPct = performance?.settings?.escalationPct
 
     return (
         <div className="savings-panel">
@@ -147,7 +148,9 @@ export default function SavingsPanel({ performance, audience = 'installer' }) {
                     <small>
                         {savings?.roiPct !== null && savings?.roiPct !== undefined
                             ? `${savings.roiPct}% return on cost`
-                            : 'Includes 3% yearly price rises'}
+                            : escalationPct !== null && escalationPct !== undefined
+                                ? `Includes ${escalationPct}% yearly price rises`
+                                : 'Includes yearly price rises'}
                     </small>
                 </div>
             </div>
@@ -201,7 +204,7 @@ export default function SavingsPanel({ performance, audience = 'installer' }) {
 
             <p className="quote-note">
                 Estimates use Clean Energy Regulator zone {performance.zone} output, roof direction and shading.
-                Savings assume current tariffs rising 3% a year and 0.5% yearly panel degradation. Actual results
+                Savings assume current tariffs rising {escalationPct ?? 10}% a year and 0.5% yearly panel degradation. Actual results
                 depend on weather, usage habits and retailer rates.
             </p>
         </div>

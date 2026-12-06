@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en-AU">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Solutions for solar installers and sales teams | AlignSolarAU</title>
+    <meta
+      name="description"
+      content="Solar quoting for installers, sales teams and multi-company operators. Estimate what faster quoting could save your team with a free time-savings calculator."
+    />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://www.alignsolar-au.site/solutions" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="AlignSolarAU" />
+    <meta property="og:url" content="https://www.alignsolar-au.site/solutions" />
+    <meta property="og:title" content="Solutions for solar installers and sales teams | AlignSolarAU" />
+    <meta
+      property="og:description"
+      content="Quoting for solar installers, sales teams and multi-company operators, with a free time-savings estimator."
+    />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Solutions for solar installers and sales teams | AlignSolarAU" />
+    <meta
+      name="twitter:description"
+      content="Solar quoting for installers, sales teams and multi-company operators, with a free time-savings estimator."
+    />
+    <link rel="stylesheet" href="/src/site/site.css" />
+  </head>
+  <body id="top">
+    <div class="lp-shell">
+      <!-- @include partials/header.html active="solutions" -->
+
+      <main id="main">
+        <section class="lp-page-hero">
+          <div class="lp-container">
+            <nav class="lp-crumbs" aria-label="Breadcrumb">
+              <a href="/">Home</a><span aria-hidden="true">/</span><span>Solutions</span>
+            </nav>
+            <p class="lp-eyebrow" style="margin-top: 18px">Solutions</p>
+            <h1>Built for the way solar teams quote and sell.</h1>
+            <p>
+              Whether you are one installer on the road or a group running several companies, each team gets the
+              same proposal flow, with its own private workspace.
+            </p>
+            <div class="lp-hero-actions">
+              <a class="lp-cta lp-cta-large" href="/signup">Start free trial <span aria-hidden="true">→</span></a>
+              <a class="lp-ghost-button lp-cta-large" href="#time-savings">Estimate your time saving</a>
+            </div>
+          </div>
+        </section>
+
+        <section class="lp-container">
+          <div class="lp-split-row" id="installers">
+            <div class="lp-split-copy">
+              <p class="lp-eyebrow">Solar installers</p>
+              <h2>Quote faster from the first site visit.</h2>
+              <p>
+                Capture the site, sketch the roof and price the system while you are still on the property.
+                The proposal is ready to send before you leave the driveway.
+              </p>
+            </div>
+            <div class="lp-media-card">
+              <h3>On site</h3>
+              <ul class="lp-check-list">
+                <li><strong>Roof preview</strong> from satellite imagery, to plan panel placement.</li>
+                <li><strong>Savings estimates</strong> from the postcode, roof direction and the customer's bill.</li>
+                <li><strong>Equipment</strong> and optional extras added as line items.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="lp-split-row is-reverse" id="sales">
+            <div class="lp-split-copy">
+              <p class="lp-eyebrow">Sales teams</p>
+              <h2>Know where every proposal stands.</h2>
+              <p>
+                The overview shows each proposal by status, from Draft to Awaiting customer, then Accepted or Signed.
+                Follow-ups are clear without a spreadsheet.
+              </p>
+            </div>
+            <div class="lp-media-card">
+              <h3>Overview</h3>
+              <ul class="lp-check-list">
+                <li><strong>Status at a glance</strong> for every saved proposal.</li>
+                <li><strong>Accepted alerts</strong> when a customer accepts a proposal.</li>
+                <li><strong>Bin and recovery</strong> for proposals deleted by mistake.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="lp-split-row" id="teams">
+            <div class="lp-split-copy">
+              <p class="lp-eyebrow">Multi-company operators</p>
+              <h2>Separate workspaces for each company.</h2>
+              <p>
+                Proposals, customer details and staff accounts stay separate between companies. People join by
+                invitation, so each company controls who sees its work.
+              </p>
+            </div>
+            <div class="lp-media-card">
+              <h3>How access works</h3>
+              <ul class="lp-check-list">
+                <li><strong>Isolated data:</strong> each company sees only its own proposals.</li>
+                <li><strong>Invitation-only:</strong> accounts are created from an invite token.</li>
+                <li><strong>No public sign-up:</strong> staff accounts are added from an invitation.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <section class="lp-section lp-section-muted" id="time-savings" aria-labelledby="ts-heading">
+          <div class="lp-container">
+            <div class="lp-section-head is-left">
+              <p class="lp-eyebrow">Time-savings estimator</p>
+              <h2 id="ts-heading">What could faster quoting be worth to your team?</h2>
+              <p class="lp-lead">
+                Enter your own numbers. The time saving is your estimate, not a measured result. Change any value and
+                the figures update straight away.
+              </p>
+            </div>
+
+            <div class="lp-calc" style="padding-top: 0">
+              <form class="lp-calc-form" id="time-form" aria-label="Time-savings inputs">
+                <fieldset class="lp-fieldset">
+                  <legend>Your quoting today</legend>
+                  <div class="lp-field-grid">
+                    <label class="lp-field">
+                      Quotes per month
+                      <input class="lp-input" id="ts-quotes" name="quotes" type="number" min="0" step="1" value="12" inputmode="numeric" />
+                    </label>
+                    <label class="lp-field">
+                      Hours spent per quote
+                      <input class="lp-input" id="ts-hours" name="hours" type="number" min="0" step="0.5" value="4" inputmode="decimal" />
+                      <small>Site visit time and office time, combined.</small>
+                    </label>
+                  </div>
+                </fieldset>
+
+                <fieldset class="lp-fieldset">
+                  <legend>Your assumptions</legend>
+                  <div class="lp-field-grid">
+                    <label class="lp-field">
+                      Time saved per quote (%)
+                      <input class="lp-input" id="ts-saved" name="saved" type="number" min="0" max="90" step="1" value="25" inputmode="numeric" />
+                      <small>Your own estimate of the reduction.</small>
+                    </label>
+                    <label class="lp-field">
+                      Cost of staff time (A$ per hour)
+                      <input class="lp-input" id="ts-rate" name="rate" type="number" min="0" step="1" value="85" inputmode="numeric" />
+                      <small>Wages plus on-costs, or your own rate.</small>
+                    </label>
+                  </div>
+                </fieldset>
+              </form>
+
+              <div class="lp-results" aria-live="polite">
+                <div class="lp-results-head">
+                  <h2>Your estimate</h2>
+                  <span>Based on the figures you enter</span>
+                </div>
+                <div class="lp-tiles">
+                  <div class="lp-tile is-highlight">
+                    <span>Hours saved per month</span>
+                    <strong data-ts="hoursMonth">—</strong>
+                    <small data-ts="hoursNote">&nbsp;</small>
+                  </div>
+                  <div class="lp-tile">
+                    <span>Hours saved per year</span>
+                    <strong data-ts="hoursYear">—</strong>
+                    <small>Across 12 months</small>
+                  </div>
+                  <div class="lp-tile">
+                    <span>Value per year</span>
+                    <strong data-ts="valueYear">—</strong>
+                    <small>Hours saved × staff cost</small>
+                  </div>
+                  <div class="lp-tile">
+                    <span>Time per quote after</span>
+                    <strong data-ts="hoursAfter">—</strong>
+                    <small>Hours, using your saving</small>
+                  </div>
+                </div>
+                <p class="lp-note">
+                  This is an illustration. It does not promise a result. Use your own time records to check the
+                  figures before you plan around them.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="lp-final">
+          <div class="lp-container lp-final-inner">
+            <h2>Start with one proposal.</h2>
+            <p>Create a free trial, then send a real customer their first proposal.</p>
+            <div class="lp-hero-actions">
+              <a class="lp-cta lp-cta-large" href="/signup">Start free trial <span aria-hidden="true">→</span></a>
+              <a class="lp-ghost-button lp-cta-large" href="/pricing">See pricing</a>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- @include partials/footer.html -->
+    </div>
+
+    <script type="module" src="/src/site/site.js"></script>
+    <script type="module" src="/src/site/time-savings.js"></script>
+  </body>
+</html>

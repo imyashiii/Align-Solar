@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import LandingPage from './LandingPage.jsx'
 import LoginScreen from './LoginScreen.jsx'
 import OwnerConsole from './OwnerConsole.jsx'
 import ProposalDetailDialog from './ProposalDetail.jsx'
@@ -67,7 +66,13 @@ function getRouteMode() {
     }
     const params = new URLSearchParams(window.location.search)
     const inviteToken = params.get('invite') || ''
-    return { kind: 'workspace', inviteToken }
+    const onSignupPath = window.location.pathname.replace(/\/$/, '') === '/signup'
+    return {
+        kind: 'workspace',
+        inviteToken,
+        // Opens the create-account tab for /signup or an invite link, otherwise sign in.
+        startMode: inviteToken || onSignupPath ? 'signup' : 'login',
+    }
 }
 
 function App() {
@@ -77,8 +82,6 @@ function App() {
     const [currentUser, setCurrentUser] = useState(null)
     const [activeTab, setActiveTab] = useState('overview')
     const [alertCount, setAlertCount] = useState(0)
-    // null shows the public landing page; 'login' or 'signup' shows the auth screen.
-    const [authMode, setAuthMode] = useState(route.inviteToken ? 'signup' : null)
 
     const [builderOpen, setBuilderOpen] = useState(false)
     const [editingProposal, setEditingProposal] = useState(null)
@@ -227,27 +230,16 @@ function App() {
     }
 
     if (!currentUser) {
-        if (authMode === null) {
-            return (
-                <LandingPage
-                    onSignIn={() => setAuthMode('login')}
-                    onStartTrial={() => setAuthMode('signup')}
-                />
-            )
-        }
         return (
             <LoginScreen
-                initialMode={authMode}
+                initialMode={route.startMode}
                 initialInviteToken={route.inviteToken}
-                onBack={() => setAuthMode(null)}
                 onAuthenticated={(user) => {
                     setCurrentUser(user)
                     setAlertCount(user.unacknowledged_alert_count || 0)
                     setActiveTab('overview')
-                    setAuthMode(null)
-                    if (window.location.search) {
-                        window.history.replaceState({}, '', window.location.pathname)
-                    }
+                    // Move the browser to the workspace address and drop any invite query.
+                    window.history.replaceState({}, '', '/app')
                 }}
             />
         )
@@ -275,13 +267,14 @@ function App() {
         setCurrentUser(null)
         setRecords([])
         setBinRecords([])
-        setAuthMode(null)
         setRowMenu(null)
         setSelectedProposal(null)
         setBuilderOpen(false)
         setEditingProposal(null)
         setAcceptedPopup(null)
         setLastSaved(null)
+        // Back to the public home page after signing out.
+        window.location.assign('/')
     }
 
     async function saveProposal(draft, { sendEmail = false } = {}) {

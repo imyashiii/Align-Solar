@@ -1,6 +1,9 @@
 User-agent: *
 Allow: /
+Disallow: /app
 Disallow: /p/
+Disallow: /login
+Disallow: /signup
 Disallow: /api/
 
 Sitemap: https://www.alignsolar-au.site/sitemap.xml

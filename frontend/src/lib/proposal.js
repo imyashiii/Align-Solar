@@ -625,6 +625,7 @@ export function performanceFromSaved(saved) {
             specificYield: toNumber(saved.specific_yield),
         },
         co2TonnesPerYear: toNumber(saved.co2_tonnes_per_year),
+        settings: { escalationPct: nullableNumber(saved.settings?.escalation_pct) },
         savings: s
             ? {
                 annualUsageKwh: toNumber(s.annual_usage_kwh),
