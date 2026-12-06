@@ -970,7 +970,7 @@ function App() {
                     )}
 
                     <footer className="page-footer">
-                        <span>AlignSolar Proposal Studio</span>
+                        <span>© 2026 AlignSolar Proposal Studio. All rights reserved.</span>
                         <span>Private multi-company workspace · AUD</span>
                     </footer>
                 </section>
