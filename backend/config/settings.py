@@ -251,6 +251,9 @@ EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', '').strip()
 EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '').replace(' ', '').strip()
 DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', EMAIL_HOST_USER or 'noreply@alignsolar.local')
 EMAIL_TIMEOUT = int(os.environ.get('EMAIL_TIMEOUT', 15))
+# HTTPS email API keys (used over port 443 when Render blocks outbound SMTP)
+BREVO_API_KEY = os.environ.get('BREVO_API_KEY', '').strip()
+RESEND_API_KEY = os.environ.get('RESEND_API_KEY', '').strip()
 # Send proposal emails in the background so 'Save & email' returns immediately.
 EMAIL_ASYNC = _env_bool('EMAIL_ASYNC', True)
 
