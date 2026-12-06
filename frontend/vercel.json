@@ -5,9 +5,8 @@
       "source": "/api/(.*)",
       "destination": "https://alignsolar-db.onrender.com/api/$1"
     },
-    { "source": "/app", "destination": "/app/index.html" },
-    { "source": "/p/(.*)", "destination": "/app/index.html" },
-    { "source": "/login", "destination": "/app/index.html" },
-    { "source": "/signup", "destination": "/app/index.html" }
+    { "source": "/p/(.*)", "destination": "/app" },
+    { "source": "/login", "destination": "/app" },
+    { "source": "/signup", "destination": "/app" }
   ]
 }
