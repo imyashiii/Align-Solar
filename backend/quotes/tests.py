@@ -978,3 +978,25 @@ class BackgroundEmailTests(APITransactionTestCase):
         self.assertEqual(self.proposal.email_status, "failed")
         self.assertIn("Gmail rejected the credentials", self.proposal.email_error)
         self.assertEqual(self.proposal.status, "draft")
+
+    @override_settings(
+        EMAIL_BACKEND="django.core.mail.backends.smtp.EmailBackend",
+        EMAIL_HOST_USER="sender@alignsolar.test",
+        EMAIL_HOST_PASSWORD="",
+        BREVO_API_KEY="test-brevo-key",
+        RESEND_API_KEY="",
+    )
+    def test_https_email_provider_delivers_without_smtp_password(self):
+        from unittest import mock
+
+        fake_resp = mock.MagicMock()
+        fake_resp.status = 201
+        fake_resp.__enter__.return_value = fake_resp
+        fake_resp.__exit__.return_value = False
+
+        with mock.patch("urllib.request.urlopen", return_value=fake_resp) as mocked_open:
+            resp = self._send_and_wait()
+        self.assertEqual(resp.status_code, status.HTTP_200_OK)
+        self.assertEqual(self.proposal.email_status, "sent")
+        self.assertEqual(self.proposal.status, "sent")
+        self.assertEqual(mocked_open.call_count, 1)

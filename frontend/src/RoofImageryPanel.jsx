@@ -12,12 +12,54 @@ const DEFAULT_CENTER = [-37.8136, 144.9631]
 const SATELLITE_URL = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'
 const STREET_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'
 
-async function geocodeAddress(query) {
-    if (!query) return null
-    const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(query)}`
-    const response = await fetch(url, {
-        headers: { Accept: 'application/json' },
+const AU_STREET_TYPES = {
+    tce: 'Terrace',
+    ter: 'Terrace',
+    st: 'Street',
+    rd: 'Road',
+    ave: 'Avenue',
+    av: 'Avenue',
+    dr: 'Drive',
+    ct: 'Court',
+    crt: 'Court',
+    cres: 'Crescent',
+    cr: 'Crescent',
+    pl: 'Place',
+    pde: 'Parade',
+    ln: 'Lane',
+    cl: 'Close',
+    cct: 'Circuit',
+    blvd: 'Boulevard',
+    bvd: 'Boulevard',
+    hwy: 'Highway',
+    gr: 'Grove',
+    gve: 'Grove',
+    espl: 'Esplanade',
+    prom: 'Promenade',
+}
+
+function expandAuStreetAbbreviations(text) {
+    return String(text || '').replace(/\b([A-Za-z]{2,5})\b\.?/g, (match, word) => {
+        const expanded = AU_STREET_TYPES[word.toLowerCase()]
+        return expanded || match
     })
+}
+
+async function geocodeViaArcGis(query) {
+    const url = `https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer/findAddressCandidates?f=json&countryCode=AUS&maxLocations=1&SingleLine=${encodeURIComponent(query)}`
+    const response = await fetch(url, { headers: { Accept: 'application/json' } })
+    if (!response.ok) return null
+    const data = await response.json().catch(() => null)
+    const loc = data?.candidates?.[0]?.location
+    const lat = Number(loc?.y)
+    const lng = Number(loc?.x)
+    if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null
+    return [lat, lng]
+}
+
+async function geocodeViaNominatim(query) {
+    const url = `https://nominatim.openstreetmap.org/search?format=json&countrycodes=au&limit=1&q=${encodeURIComponent(query)}`
+    const response = await fetch(url, { headers: { Accept: 'application/json' } })
     if (!response.ok) return null
     const results = await response.json().catch(() => [])
     if (!Array.isArray(results) || results.length === 0) return null
@@ -25,6 +67,50 @@ async function geocodeAddress(query) {
     const lng = Number(results[0].lon)
     if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null
     return [lat, lng]
+}
+
+async function geocodeViaPhoton(query) {
+    const url = `https://photon.komoot.io/api/?limit=1&q=${encodeURIComponent(query)}`
+    const response = await fetch(url, { headers: { Accept: 'application/json' } })
+    if (!response.ok) return null
+    const data = await response.json().catch(() => null)
+    const coords = data?.features?.[0]?.geometry?.coordinates
+    if (!Array.isArray(coords) || coords.length < 2) return null
+    const lng = Number(coords[0])
+    const lat = Number(coords[1])
+    if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null
+    return [lat, lng]
+}
+
+async function geocodeAddress(query) {
+    const trimmed = String(query || '').trim()
+    if (!trimmed) return null
+    const expanded = expandAuStreetAbbreviations(trimmed)
+    const candidates = expanded !== trimmed ? [trimmed, expanded] : [trimmed]
+
+    for (const candidate of candidates) {
+        try {
+            const arcgis = await geocodeViaArcGis(candidate)
+            if (arcgis) return arcgis
+        } catch {
+            // Try next geocoder provider.
+        }
+    }
+    for (const candidate of candidates) {
+        try {
+            const osm = await geocodeViaNominatim(candidate)
+            if (osm) return osm
+        } catch {
+            // Try next geocoder provider.
+        }
+        try {
+            const photon = await geocodeViaPhoton(candidate)
+            if (photon) return photon
+        } catch {
+            // Try next candidate.
+        }
+    }
+    return null
 }
 
 function createZone(points) {
@@ -145,15 +231,17 @@ export default function RoofImageryPanel({
         let cancelled = false
         geocodeAddress(`${full}, Australia`)
             .then(async (coords) => {
-                if (coords || cancelled) return coords
+                if (coords || cancelled) return coords ? { coords, zoom: 20 } : null
                 const fallback = [suburb, state, postcode].filter(Boolean).join(', ')
-                return fallback ? geocodeAddress(`${fallback}, Australia`) : null
+                if (!fallback) return null
+                const subCoords = await geocodeAddress(`${fallback}, Australia`)
+                return subCoords ? { coords: subCoords, zoom: 16 } : null
             })
-            .then((coords) => {
-                if (cancelled || !coords || !mapRef.current) return
+            .then((hit) => {
+                if (cancelled || !hit?.coords || !mapRef.current) return
                 hasAutoCenteredRef.current = true
-                mapRef.current.setView(coords, 20)
-                setLocateNote('')
+                mapRef.current.setView(hit.coords, hit.zoom)
+                setLocateNote(hit.zoom < 19 ? 'Centered on suburb — zoom in and drag to the exact roof.' : '')
             })
             .catch(() => {
                 if (!cancelled) setLocateNote('Could not auto-locate address; use Search or drag the map.')
@@ -271,10 +359,21 @@ export default function RoofImageryPanel({
             const q = searchText.toLowerCase().includes('australia')
                 ? searchText
                 : `${searchText}, Australia`
-            const coords = await geocodeAddress(q)
+            let coords = await geocodeAddress(q)
+            let targetZoom = 20
+            if (!coords) {
+                const fallback = [suburb, state, postcode].filter(Boolean).join(', ')
+                if (fallback) {
+                    coords = await geocodeAddress(`${fallback}, Australia`)
+                    targetZoom = 16
+                }
+            }
             if (coords && mapRef.current) {
                 hasAutoCenteredRef.current = true
-                mapRef.current.setView(coords, 20)
+                mapRef.current.setView(coords, targetZoom)
+                if (targetZoom < 19) {
+                    setLocateNote('Centered on suburb — zoom in to locate the exact house.')
+                }
             } else {
                 setLocateNote('Address not found — try street & suburb, or drag the map manually.')
             }

@@ -1,7 +1,11 @@
+import email.utils
+import json
 import logging
 import secrets
 import smtplib
 import threading
+import urllib.error
+import urllib.request
 from datetime import timedelta
 
 from django.conf import settings
@@ -552,8 +556,10 @@ class ProposalViewSet(viewsets.ModelViewSet):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
-        if settings.EMAIL_BACKEND == "django.core.mail.backends.smtp.EmailBackend" and (
-            not settings.EMAIL_HOST_USER or not settings.EMAIL_HOST_PASSWORD
+        if (
+            settings.EMAIL_BACKEND == "django.core.mail.backends.smtp.EmailBackend"
+            and not _https_email_provider()
+            and (not settings.EMAIL_HOST_USER or not settings.EMAIL_HOST_PASSWORD)
         ):
             return Response(
                 {
@@ -651,12 +657,81 @@ class ProposalViewSet(viewsets.ModelViewSet):
         return response
 
 
+def _https_email_provider() -> str | None:
+    if getattr(settings, "BREVO_API_KEY", ""):
+        return "brevo"
+    if getattr(settings, "RESEND_API_KEY", ""):
+        return "resend"
+    return None
+
+
+def _send_via_https_api(message: EmailMessage) -> None:
+    provider = _https_email_provider()
+    timeout = getattr(settings, "EMAIL_TIMEOUT", 15)
+    from_name, from_addr = email.utils.parseaddr(message.from_email or settings.DEFAULT_FROM_EMAIL)
+    from_addr = from_addr or settings.EMAIL_HOST_USER or "noreply@alignsolar.local"
+
+    if provider == "brevo":
+        payload = {
+            "sender": {"email": from_addr, **({"name": from_name} if from_name else {})},
+            "to": [{"email": addr} for addr in message.to],
+            "subject": message.subject,
+            "textContent": message.body,
+        }
+        if message.reply_to:
+            payload["replyTo"] = {"email": message.reply_to[0]}
+        req = urllib.request.Request(
+            "https://api.brevo.com/v3/smtp/email",
+            data=json.dumps(payload).encode("utf-8"),
+            headers={
+                "api-key": settings.BREVO_API_KEY,
+                "Content-Type": "application/json",
+                "Accept": "application/json",
+            },
+            method="POST",
+        )
+    elif provider == "resend":
+        payload = {
+            "from": message.from_email or from_addr,
+            "to": list(message.to),
+            "subject": message.subject,
+            "text": message.body,
+        }
+        if message.reply_to:
+            payload["reply_to"] = message.reply_to[0]
+        req = urllib.request.Request(
+            "https://api.resend.com/emails",
+            data=json.dumps(payload).encode("utf-8"),
+            headers={
+                "Authorization": f"Bearer {settings.RESEND_API_KEY}",
+                "Content-Type": "application/json",
+                "Accept": "application/json",
+            },
+            method="POST",
+        )
+    else:
+        raise RuntimeError("No HTTPS email provider configured.")
+
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            if resp.status >= 400:
+                raise OSError(f"Email API returned HTTP {resp.status}")
+    except urllib.error.HTTPError as exc:
+        body = exc.read().decode("utf-8", errors="replace")[:240]
+        raise OSError(f"{provider.title()} email API error (HTTP {exc.code}): {body}") from exc
+
+
 def _smtp_error_message(exc: Exception) -> str:
     if isinstance(exc, smtplib.SMTPAuthenticationError):
         return (
             f"Gmail rejected the credentials for {settings.EMAIL_HOST_USER}. "
             "Make sure 2-Step Verification is enabled on that exact account and "
             "EMAIL_HOST_PASSWORD in backend/.env is its 16-character App Password."
+        )
+    if getattr(exc, "errno", None) == 101 or "Network is unreachable" in str(exc):
+        return (
+            "Outbound SMTP is unreachable on this server (Render Free instances block SMTP ports). "
+            "Add BREVO_API_KEY or RESEND_API_KEY in Render Environment to send emails over HTTPS."
         )
     detail = f"Could not send email via Gmail SMTP: {exc}"
     if isinstance(exc, smtplib.SMTPServerDisconnected):
@@ -671,7 +746,13 @@ def _deliver_proposal_email(proposal_id: int, message: EmailMessage, previous_st
     """Send the email and record the outcome on the proposal (runs in a background thread)."""
     try:
         try:
-            message.send(fail_silently=False)
+            if (
+                settings.EMAIL_BACKEND == "django.core.mail.backends.smtp.EmailBackend"
+                and _https_email_provider()
+            ):
+                _send_via_https_api(message)
+            else:
+                message.send(fail_silently=False)
         except (smtplib.SMTPException, OSError) as exc:
             error = _smtp_error_message(exc)
             logger.warning("Proposal %s email failed: %s", proposal_id, error)
