@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { apiFetch } from './lib/api.js'
 
-export default function LoginScreen({ initialInviteToken = '', onAuthenticated }) {
-    const [mode, setMode] = useState(initialInviteToken ? 'invite' : 'login')
+export default function LoginScreen({ initialMode = 'login', initialInviteToken = '', onBack, onAuthenticated }) {
+    const [mode, setMode] = useState(initialMode)
     const [username, setUsername] = useState('')
     const [password, setPassword] = useState('')
     const [inviteToken, setInviteToken] = useState(initialInviteToken)
@@ -29,7 +29,7 @@ export default function LoginScreen({ initialInviteToken = '', onAuthenticated }
         }
     }
 
-    async function handleAcceptInvite(event) {
+    async function handleCreateAccount(event) {
         event.preventDefault()
         setSubmitting(true)
         setError(null)
@@ -44,7 +44,7 @@ export default function LoginScreen({ initialInviteToken = '', onAuthenticated }
                     password,
                 }),
             })
-            setNotice(res.detail || 'Account activated. Please sign in.')
+            setNotice(res.detail || 'Account created. Please sign in.')
             setPassword('')
             setMode('login')
         } catch (err) {
@@ -54,9 +54,23 @@ export default function LoginScreen({ initialInviteToken = '', onAuthenticated }
         }
     }
 
+    function switchMode(nextMode) {
+        setMode(nextMode)
+        setError(null)
+        setNotice(null)
+    }
+
+    const isLogin = mode === 'login'
+
     return (
         <div className="auth-shell">
             <section className="auth-card" aria-labelledby="auth-heading">
+                {onBack && (
+                    <button type="button" className="auth-back" onClick={onBack}>
+                        <span aria-hidden="true">←</span> Back to home
+                    </button>
+                )}
+
                 <div className="auth-brand">
                     <div className="brand-mark">A</div>
                     <div>
@@ -66,46 +80,42 @@ export default function LoginScreen({ initialInviteToken = '', onAuthenticated }
                 </div>
 
                 <h1 id="auth-heading">
-                    {mode === 'login' ? 'Sign in to your workspace' : 'Activate staff invitation'}
+                    {isLogin ? 'Sign in to your workspace' : 'Create your account'}
                 </h1>
                 <p className="auth-copy">
-                    Private multi-company solar proposal platform. Accounts are provisioned exclusively by the platform owner; public registration is disabled.
+                    {isLogin
+                        ? 'Private workspace for solar proposals. Accounts are created by invitation, so there is no public sign-up.'
+                        : 'AlignSolar accounts are opened from an invitation. Paste your invite token, then choose a username and password.'}
                 </p>
 
                 <div className="auth-tabs" role="tablist">
                     <button
                         type="button"
                         role="tab"
-                        aria-selected={mode === 'login'}
-                        className={`auth-tab ${mode === 'login' ? 'is-active' : ''}`}
-                        onClick={() => {
-                            setMode('login')
-                            setError(null)
-                        }}
+                        aria-selected={isLogin}
+                        className={`auth-tab ${isLogin ? 'is-active' : ''}`}
+                        onClick={() => switchMode('login')}
                     >
                         Sign in
                     </button>
                     <button
                         type="button"
                         role="tab"
-                        aria-selected={mode === 'invite'}
-                        className={`auth-tab ${mode === 'invite' ? 'is-active' : ''}`}
-                        onClick={() => {
-                            setMode('invite')
-                            setError(null)
-                        }}
+                        aria-selected={!isLogin}
+                        className={`auth-tab ${!isLogin ? 'is-active' : ''}`}
+                        onClick={() => switchMode('signup')}
                     >
-                        Use invite token
+                        Create account
                     </button>
                 </div>
 
                 {notice && <div className="auth-notice" role="status">{notice}</div>}
                 {error && <div className="quote-error" role="alert">{error}</div>}
 
-                {mode === 'login' ? (
+                {isLogin ? (
                     <form className="auth-form" onSubmit={handleLogin}>
                         <label>
-                            Username
+                            <span className="field-label">Username<span className="required-mark" aria-hidden="true">*</span></span>
                             <input
                                 name="username"
                                 value={username}
@@ -115,7 +125,7 @@ export default function LoginScreen({ initialInviteToken = '', onAuthenticated }
                             />
                         </label>
                         <label>
-                            Password
+                            <span className="field-label">Password<span className="required-mark" aria-hidden="true">*</span></span>
                             <input
                                 name="password"
                                 type="password"
@@ -130,19 +140,19 @@ export default function LoginScreen({ initialInviteToken = '', onAuthenticated }
                         </button>
                     </form>
                 ) : (
-                    <form className="auth-form" onSubmit={handleAcceptInvite}>
+                    <form className="auth-form" onSubmit={handleCreateAccount}>
                         <label>
-                            Invite token
+                            <span className="field-label">Invite token<span className="required-mark" aria-hidden="true">*</span></span>
                             <input
                                 name="inviteToken"
                                 value={inviteToken}
                                 onChange={(e) => setInviteToken(e.target.value)}
-                                placeholder="Paste the token sent by the platform owner"
+                                placeholder="Paste the token from your invitation"
                                 required
                             />
                         </label>
                         <label>
-                            Choose username
+                            <span className="field-label">Choose username<span className="required-mark" aria-hidden="true">*</span></span>
                             <input
                                 name="username"
                                 value={username}
@@ -152,16 +162,19 @@ export default function LoginScreen({ initialInviteToken = '', onAuthenticated }
                             />
                         </label>
                         <label>
-                            Full name <span className="quote-optional">(optional)</span>
+                            <span className="field-label">Full name<span className="required-mark" aria-hidden="true">*</span></span>
                             <input
                                 name="fullName"
                                 value={fullName}
                                 onChange={(e) => setFullName(e.target.value)}
                                 autoComplete="name"
+                                pattern=".*\S.*"
+                                title="Enter your full name"
+                                required
                             />
                         </label>
                         <label>
-                            Password (min 8 characters)
+                            <span className="field-label">Password (min 8 characters)<span className="required-mark" aria-hidden="true">*</span></span>
                             <input
                                 name="password"
                                 type="password"
@@ -173,8 +186,11 @@ export default function LoginScreen({ initialInviteToken = '', onAuthenticated }
                             />
                         </label>
                         <button className="primary-button auth-submit" type="submit" disabled={submitting}>
-                            {submitting ? 'Activating…' : 'Activate account'}
+                            {submitting ? 'Creating account…' : 'Create account'}
                         </button>
+                        <p className="auth-hint">
+                            No invite token yet? Contact AlignSolar to start your free trial.
+                        </p>
                     </form>
                 )}
             </section>

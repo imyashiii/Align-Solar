@@ -890,7 +890,7 @@ export default function PublicProposalView({ token }) {
                                 {money(estimatedTotal)} (including GST), with a deposit of {money(depositAmount ?? 0)}.
                             </p>
                             <label>
-                                Full name
+                                <span className="field-label">Full name<span className="required-mark" aria-hidden="true">*</span></span>
                                 <input
                                     type="text"
                                     value={signerName}
@@ -908,7 +908,7 @@ export default function PublicProposalView({ token }) {
                                 <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} required />
                                 <span>
                                     I have read this proposal, including the system, price and payment schedule, and I agree
-                                    to sign it electronically. I understand my electronic signature is legally binding.
+                                    to sign it electronically. I understand my electronic signature is legally binding.<span className="required-mark" aria-hidden="true">*</span>
                                 </span>
                             </label>
                             {acceptError && <div className="quote-error" role="alert">{acceptError}</div>}

@@ -198,3 +198,18 @@ button:disabled {
     font-size: 10px;
     font-weight: 700;
 }
+
+/* Required-field marker: red asterisk placed right after the field label text */
+
+.field-label {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 3px;
+}
+
+.required-mark {
+    color: #dc2626;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1;
+}
