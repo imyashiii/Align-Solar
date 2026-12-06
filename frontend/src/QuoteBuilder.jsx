@@ -63,6 +63,8 @@ const ITEMS_STEP = 4
 const PRICING_STEP = 5
 const SAVINGS_STEP = 6
 const PREVIEW_STEP = 7
+// Roof & layout and Savings only apply to solar, so they are left out when solar is not selected.
+const SOLAR_ONLY_STEPS = [ROOF_STEP, SAVINGS_STEP]
 
 function ServiceIcon({ id }) {
     if (id === 'solar_pv') {
@@ -105,6 +107,21 @@ function ServiceIcon({ id }) {
     )
 }
 
+// CER rebate zone picker, shown in the pricing rebates section.
+function CerZoneSelect({ value, postcode, state, onChange }) {
+    return (
+        <select name="cerZone" value={value || 'auto'} onChange={onChange}>
+            {CER_ZONE_OPTIONS.map(([code, name]) => (
+                <option key={code} value={code}>
+                    {code === 'auto'
+                        ? `Automatic · Zone ${cerZoneForPostcode(postcode, state)}${postcode ? ` from ${postcode}` : ''}`
+                        : name}
+                </option>
+            ))}
+        </select>
+    )
+}
+
 export default function QuoteBuilder({ companyProfile, initialProposal = null, onClose, onSave }) {
     const isEditing = Boolean(initialProposal)
     const [step, setStep] = useState(0)
@@ -126,6 +143,8 @@ export default function QuoteBuilder({ companyProfile, initialProposal = null, o
     const pricing = calculatePricing(draft)
     const performance = calculatePerformance(draft, pricing)
     const isLastStep = step === STEPS.length - 1
+    const visibleSteps = STEPS.map((label, index) => ({ label, index }))
+        .filter((item) => solarEnabled || !SOLAR_ONLY_STEPS.includes(item.index))
 
     function toggleService(serviceId) {
         setDraft((current) => {
@@ -142,7 +161,11 @@ export default function QuoteBuilder({ companyProfile, initialProposal = null, o
 
     // Fills blank STC fields with the calculated value for chosen services when a
     // proposal reaches the pricing step.
-    function goToStep(next) {
+    function goToStep(requested) {
+        // Solar-only steps are skipped when there is no solar: going forward moves one step on, going back one step back.
+        const next = !solarEnabled && SOLAR_ONLY_STEPS.includes(requested)
+            ? (requested > step ? requested + 1 : requested - 1)
+            : requested
         if (next === PRICING_STEP && !isEditing) {
             setDraft((current) => {
                 const { stc } = calculatePerformance(current)
@@ -244,8 +267,8 @@ export default function QuoteBuilder({ companyProfile, initialProposal = null, o
     const onSwitchboardChange = boardHandler('switchboard')
     const onSubboardChange = boardHandler('subboard')
 
-    function addItem(name) {
-        setDraft((current) => ({ ...current, items: [...current.items, createItem(name)] }))
+    function addItem(preset) {
+        setDraft((current) => ({ ...current, items: [...current.items, createItem(preset.name, preset.unit)] }))
     }
 
     function updateItem(id, name, value) {
@@ -260,6 +283,10 @@ export default function QuoteBuilder({ companyProfile, initialProposal = null, o
     }
 
     async function handleDownloadPdf() {
+        if (pricing.paymentSchedule.error) {
+            setSaveError(pricing.paymentSchedule.error)
+            return
+        }
         setDownloadingPdf(true)
         setSaveError(null)
         try {
@@ -286,6 +313,10 @@ export default function QuoteBuilder({ companyProfile, initialProposal = null, o
             return
         }
         setSaveError(null)
+        if (step >= PRICING_STEP && pricing.paymentSchedule.error) {
+            setSaveError(pricing.paymentSchedule.error)
+            return
+        }
         if (!isLastStep) {
             goToStep(step + 1)
             return
@@ -310,7 +341,7 @@ export default function QuoteBuilder({ companyProfile, initialProposal = null, o
                 <header className="quote-dialog-head">
                     <div>
                         <div className="quote-step-label">
-                            {isEditing ? `EDIT PROPOSAL #${initialProposal.id}` : 'NEW PROPOSAL'} · STEP {step + 1} OF {STEPS.length}
+                            {isEditing ? `EDIT PROPOSAL #${initialProposal.id}` : 'NEW PROPOSAL'} · STEP {visibleSteps.findIndex((item) => item.index === step) + 1} OF {visibleSteps.length}
                         </div>
                         <h2 id="quote-title">{STEPS[step]}</h2>
                     </div>
@@ -328,7 +359,7 @@ export default function QuoteBuilder({ companyProfile, initialProposal = null, o
                 </header>
 
                 <ol className="quote-steps" aria-label="Proposal steps">
-                    {STEPS.map((label, index) => (
+                    {visibleSteps.map(({ label, index }, position) => (
                         <li key={label}>
                             <button
                                 type="button"
@@ -337,7 +368,7 @@ export default function QuoteBuilder({ companyProfile, initialProposal = null, o
                                 disabled={!isEditing && index > step}
                                 aria-current={index === step ? 'step' : undefined}
                             >
-                                <span className="quote-step-number">{index < step ? '✓' : index + 1}</span>
+                                <span className="quote-step-number">{index < step ? '✓' : position + 1}</span>
                                 <span className="quote-step-name">{label}</span>
                             </button>
                         </li>
@@ -363,7 +394,7 @@ export default function QuoteBuilder({ companyProfile, initialProposal = null, o
                                 </label>
                                 <label>
                                     Average electricity bill (A$ / month) <span className="quote-optional">(optional)</span>
-                                    <input name="monthlyBill" type="number" min="0" step="1" value={draft.details.monthlyBill} onChange={onDetailsChange} />
+                                    <input name="monthlyBill" type="number" min="0" step="any" value={draft.details.monthlyBill} onChange={onDetailsChange} />
                                 </label>
                                 <label className="quote-full-width">
                                     <span className="field-label">Installation address<span className="required-mark" aria-hidden="true">*</span></span>
@@ -405,8 +436,8 @@ export default function QuoteBuilder({ companyProfile, initialProposal = null, o
                                     </select>
                                 </label>
                                 <label>
-                                    <span className="field-label">Storey<span className="required-mark" aria-hidden="true">*</span></span>
-                                    <select name="storeys" value={draft.details.storeys} onChange={onDetailsChange} required>
+                                    Storey <span className="quote-optional">(optional)</span>
+                                    <select name="storeys" value={draft.details.storeys} onChange={onDetailsChange}>
                                         <option value="">Choose…</option>
                                         {STOREY_OPTIONS.map(([code, name]) => (
                                             <option key={code} value={code}>{name}</option>
@@ -475,14 +506,19 @@ export default function QuoteBuilder({ companyProfile, initialProposal = null, o
                     )}
 
                     {step === ROOF_STEP && (
-                        <div className="quote-roof-layout">
-                            <RoofImageryPanel
+                        <div className={solarEnabled ? 'quote-roof-layout' : 'quote-roof-layout is-form-only'}>
+                            {solarEnabled && <RoofImageryPanel
                                 address={draft.details.address}
                                 suburb={draft.details.suburb}
                                 state={draft.details.state}
                                 postcode={draft.details.postcode}
                                 panelWatts={draft.system.panelWatts}
                                 designer={draft.roof.designer}
+                                showSatellite={draft.roof.showSatellite}
+                                onShowSatelliteChange={(value) => setDraft((current) => ({
+                                    ...current,
+                                    roof: { ...current.roof, showSatellite: value },
+                                }))}
                                 editable
                                 onLayoutChange={({ designer, panelCount, usableAreaM2 }) => {
                                     setDraft((current) => ({
@@ -495,13 +531,13 @@ export default function QuoteBuilder({ companyProfile, initialProposal = null, o
                                         },
                                     }))
                                 }}
-                            />
+                            />}
 
                             <div>
                                 <p className="quote-intro">
                                     {solarEnabled
                                         ? 'Draw your roof layout on the map or enter measurements manually.'
-                                        : 'Set the CER rebate zone and any site notes for this installation.'}
+                                        : 'Add any site notes for this installation.'}
                                 </p>
                                 <div className="quote-form-grid">
                                     {solarEnabled && (
@@ -516,15 +552,6 @@ export default function QuoteBuilder({ companyProfile, initialProposal = null, o
                                                 </select>
                                             </label>
                                             <label>
-                                                Pitch direction <span className="quote-optional">(optional)</span>
-                                                <input
-                                                    name="pitchDirection"
-                                                    placeholder="e.g. 22° North"
-                                                    value={draft.roof.pitchDirection}
-                                                    onChange={onRoofChange}
-                                                />
-                                            </label>
-                                            <label>
                                                 Shading
                                                 <select name="shading" value={draft.roof.shading} onChange={onRoofChange}>
                                                     {SHADING_LEVELS.map(([code, name]) => (
@@ -536,20 +563,12 @@ export default function QuoteBuilder({ companyProfile, initialProposal = null, o
                                                 <span className="field-label">No. of panels<span className="required-mark" aria-hidden="true">*</span></span>
                                                 <input name="panelCount" type="number" min="1" step="1" value={draft.roof.panelCount} onChange={onRoofChange} required />
                                             </label>
+                                            <label>
+                                                Panel wattage (W) <span className="quote-optional">(optional)</span>
+                                                <input name="panelWatts" type="number" min="1" step="1" value={draft.system.panelWatts} onChange={onSystemChange} />
+                                            </label>
                                         </>
                                     )}
-                                    <label>
-                                        CER rebate zone
-                                        <select name="cerZone" value={draft.roof.cerZone || 'auto'} onChange={onRoofChange}>
-                                            {CER_ZONE_OPTIONS.map(([code, name]) => (
-                                                <option key={code} value={code}>
-                                                    {code === 'auto'
-                                                        ? `Automatic · Zone ${cerZoneForPostcode(draft.details.postcode, draft.details.state)}${draft.details.postcode ? ` from ${draft.details.postcode}` : ''}`
-                                                        : name}
-                                                </option>
-                                            ))}
-                                        </select>
-                                    </label>
                                     <label className="quote-full-width">
                                         Layout notes <span className="quote-optional">(optional)</span>
                                         <textarea name="layoutNotes" rows="3" value={draft.roof.layoutNotes} onChange={onRoofChange} />
@@ -578,10 +597,6 @@ export default function QuoteBuilder({ companyProfile, initialProposal = null, o
                                             Panel model <span className="quote-optional">(optional)</span>
                                             <input name="panelModel" value={draft.system.panelModel} onChange={onSystemChange} />
                                         </label>
-                                        <label>
-                                            Panel wattage (W) <span className="quote-optional">(optional)</span>
-                                            <input name="panelWatts" type="number" min="1" step="1" value={draft.system.panelWatts} onChange={onSystemChange} />
-                                        </label>
                                     </>
                                 )}
                                 {(solarEnabled || batteryEnabled) && (
@@ -609,7 +624,7 @@ export default function QuoteBuilder({ companyProfile, initialProposal = null, o
                                                 name="batteryCapacity"
                                                 type="number"
                                                 min="0"
-                                                step="0.1"
+                                                step="any"
                                                 placeholder="e.g. 10 or 13.5"
                                                 value={draft.system.batteryCapacity}
                                                 onChange={onSystemChange}
@@ -660,7 +675,7 @@ export default function QuoteBuilder({ companyProfile, initialProposal = null, o
                             </p>
                             <div className="quote-add-row" role="group" aria-label="Add an optional item">
                                 {OPTIONAL_ITEM_PRESETS.map((preset) => (
-                                    <button key={preset.label} type="button" className="quote-chip" onClick={() => addItem(preset.name)}>
+                                    <button key={preset.label} type="button" className="quote-chip" onClick={() => addItem(preset)}>
                                         + {preset.label}
                                     </button>
                                 ))}
@@ -682,12 +697,12 @@ export default function QuoteBuilder({ companyProfile, initialProposal = null, o
                                                 />
                                             </label>
                                             <label>
-                                                <span className="field-label">Quantity<span className="required-mark" aria-hidden="true">*</span></span>
+                                                <span className="field-label">{item.unit === 'm' ? 'Length (metres)' : 'Quantity'}<span className="required-mark" aria-hidden="true">*</span></span>
                                                 <input
                                                     name="quantity"
                                                     type="number"
-                                                    min="1"
-                                                    step="1"
+                                                    min={item.unit === 'm' ? '0.1' : '1'}
+                                                    step={item.unit === 'm' ? 'any' : '1'}
                                                     value={item.quantity}
                                                     onChange={(event) => updateItem(item.id, event.target.name, event.target.value)}
                                                     required
@@ -754,10 +769,10 @@ export default function QuoteBuilder({ companyProfile, initialProposal = null, o
                             <PricingTable lines={pricing.lines} />
 
                             <h3 className="quote-subhead">Total price (A$)</h3>
-                            <div className="quote-form-grid">
+                            <div className="quote-form-grid quote-price-grid">
                                 <label>
                                     Price basis
-                                    <select name="priceMode" value={draft.prices.priceMode || 'before_rebate'} onChange={onPriceChange}>
+                                    <select name="priceMode" value={draft.prices.priceMode || 'after_rebate'} onChange={onPriceChange}>
                                         {PRICE_MODES.map(([code, label]) => (
                                             <option key={code} value={code}>{label}</option>
                                         ))}
@@ -768,7 +783,7 @@ export default function QuoteBuilder({ companyProfile, initialProposal = null, o
                                         ? 'Total price (after rebate)'
                                         : 'Total price (before rebate)'}{' '}
                                     <span className="quote-optional">(optional)</span>
-                                    <input name="totalPrice" type="number" min="0" step="0.01" value={draft.prices.totalPrice} onChange={onPriceChange} />
+                                    <input name="totalPrice" type="number" min="0" step="any" value={draft.prices.totalPrice} onChange={onPriceChange} />
                                 </label>
                             </div>
 
@@ -781,11 +796,25 @@ export default function QuoteBuilder({ companyProfile, initialProposal = null, o
                                     Solar PV and Battery are not selected in Services, so Federal Solar/Battery STCs are not applied.
                                 </p>
                             )}
-                            <div className="quote-form-grid">
+                            <div className="quote-form-grid quote-price-grid">
+                                <label>
+                                    CER rebate zone
+                                    <CerZoneSelect
+                                        value={draft.roof.cerZone}
+                                        postcode={draft.details.postcode}
+                                        state={draft.details.state}
+                                        onChange={onRoofChange}
+                                    />
+                                    <span className="stc-helper">
+                                        {solarEnabled
+                                            ? 'Sets the solar STC count and generation estimate'
+                                            : 'Recorded for this installation; no solar rebate applies'}
+                                    </span>
+                                </label>
                                 {solarEnabled && (
                                     <label>
                                         Federal Solar STCs <span className="quote-optional">(optional)</span>
-                                        <input name="solarStc" type="number" min="0" step="0.01" value={draft.prices.solarStc} onChange={onPriceChange} />
+                                        <input name="solarStc" type="number" min="0" step="any" value={draft.prices.solarStc} onChange={onPriceChange} />
                                         <span className="stc-helper">
                                             {performance.stc.solarCount > 0 ? (
                                                 <>
@@ -801,7 +830,7 @@ export default function QuoteBuilder({ companyProfile, initialProposal = null, o
                                 {batteryEnabled && (
                                     <label>
                                         Federal Battery STCs <span className="quote-optional">(optional)</span>
-                                        <input name="batteryIncentive" type="number" min="0" step="0.01" value={draft.prices.batteryIncentive} onChange={onPriceChange} />
+                                        <input name="batteryIncentive" type="number" min="0" step="any" value={draft.prices.batteryIncentive} onChange={onPriceChange} />
                                         <span className="stc-helper">
                                             {performance.stc.batteryCount > 0 ? (
                                                 <>
@@ -817,7 +846,7 @@ export default function QuoteBuilder({ companyProfile, initialProposal = null, o
                                 {(solarEnabled || batteryEnabled) && (
                                     <label>
                                         STC price (A$ per certificate)
-                                        <input name="stcPrice" type="number" min="0" step="0.5" value={draft.savings.stcPrice} onChange={onSavingsChange} />
+                                        <input name="stcPrice" type="number" min="0" step="any" value={draft.savings.stcPrice} onChange={onSavingsChange} />
                                         <span className="stc-helper">
                                             Zone {performance.zone} · {performance.stc.deemingYears}-year deeming period
                                         </span>
@@ -826,14 +855,10 @@ export default function QuoteBuilder({ companyProfile, initialProposal = null, o
                                 {batteryEnabled && (
                                     <label>
                                         Battery STC factor (per usable kWh)
-                                        <input name="batteryStcFactor" type="number" min="0" step="0.1" value={draft.savings.batteryStcFactor} onChange={onSavingsChange} />
+                                        <input name="batteryStcFactor" type="number" min="0" step="any" value={draft.savings.batteryStcFactor} onChange={onSavingsChange} />
                                         <span className="stc-helper">Check the current CER factor before quoting</span>
                                     </label>
                                 )}
-                                <label>
-                                    Deposit due to commence work <span className="quote-optional">(optional — defaults to A$200)</span>
-                                    <input name="deposit" type="number" min="0" step="0.01" value={draft.prices.deposit} onChange={onPriceChange} />
-                                </label>
                                 <label>
                                     Payment method
                                     <select name="paymentType" value={draft.prices.paymentType || 'direct'} onChange={onPriceChange}>
@@ -846,7 +871,7 @@ export default function QuoteBuilder({ companyProfile, initialProposal = null, o
                                     <>
                                         <label>
                                             <span className="field-label">Monthly repayment (A$)<span className="required-mark" aria-hidden="true">*</span></span>
-                                            <input name="financeMonthly" type="number" min="0" step="0.01" value={draft.prices.financeMonthly} onChange={onPriceChange} required />
+                                            <input name="financeMonthly" type="number" min="0" step="any" value={draft.prices.financeMonthly} onChange={onPriceChange} required />
                                         </label>
                                         <label>
                                             <span className="field-label">Tenure (months)<span className="required-mark" aria-hidden="true">*</span></span>
@@ -869,44 +894,77 @@ export default function QuoteBuilder({ companyProfile, initialProposal = null, o
                                 )}
                                 <label>
                                     Commission (adds to price) <span className="quote-optional">(optional)</span>
-                                    <input name="commission" type="number" min="0" step="0.01" value={draft.prices.commission} onChange={onPriceChange} />
+                                    <input name="commission" type="number" min="0" step="any" value={draft.prices.commission} onChange={onPriceChange} />
                                 </label>
                                 <label>
                                     Discount (reduces price) <span className="quote-optional">(optional)</span>
-                                    <input name="discount" type="number" min="0" step="0.01" value={draft.prices.discount} onChange={onPriceChange} />
+                                    <input name="discount" type="number" min="0" step="any" value={draft.prices.discount} onChange={onPriceChange} />
                                 </label>
                             </div>
 
-                            <h3 className="quote-subhead">State support (Solar Victoria)</h3>
-                            <div className="state-support-list">
-                                <label className="quote-checkbox">
-                                    <input
-                                        type="checkbox"
-                                        name="solarVicRebate"
-                                        checked={Boolean(draft.prices.solarVicRebate)}
-                                        onChange={handleSolarVicToggle}
-                                    />
-                                    <span>
-                                        Solar Victoria rebate
-                                        <small className="quote-optional"> — 50% of eligible solar cost after discounts, up to A$1,400</small>
-                                    </span>
-                                </label>
-                                <label className="quote-checkbox">
-                                    <input
-                                        type="checkbox"
-                                        name="solarVicLoan"
-                                        checked={Boolean(draft.prices.solarVicLoan)}
-                                        onChange={handleSolarVicToggle}
-                                    />
-                                    <span>
-                                        Solar Victoria interest-free loan
-                                        <small className="quote-optional"> — Matches eligible rebate up to A$1,400 (repayable finance)</small>
-                                    </span>
-                                </label>
-                            </div>
-                            <p className="quote-note">
-                                Rebate and loan figures are estimates subject to eligibility and approval.
-                            </p>
+                            {draft.prices.paymentType !== 'finance' && (
+                                <>
+                                    <h3 className="quote-subhead">Payment schedule (A$)</h3>
+                                    <div className="quote-form-grid quote-price-grid quote-schedule-grid">
+                                        <label>
+                                            Deposit due to commence work <span className="quote-optional">(optional)</span>
+                                            <input name="deposit" type="number" min="0" step="any" value={draft.prices.deposit} onChange={onPriceChange} />
+                                            <span className="stc-helper">Currently {money(pricing.paymentSchedule.deposit)}</span>
+                                        </label>
+                                        <label>
+                                            Stock delivery <span className="quote-optional">(optional)</span>
+                                            <input name="stockDelivery" type="number" min="0" step="any" value={draft.prices.stockDelivery} onChange={onPriceChange} />
+                                            <span className="stc-helper">Currently {money(pricing.paymentSchedule.stockDelivery)}</span>
+                                        </label>
+                                        <label>
+                                            Balance on installation <span className="quote-optional">(optional)</span>
+                                            <input name="balance" type="number" min="0" step="any" value={draft.prices.balance} onChange={onPriceChange} />
+                                            <span className="stc-helper">Currently {money(pricing.paymentSchedule.balance)}</span>
+                                        </label>
+                                    </div>
+                                    <p className="quote-note">
+                                        Blank stages use the default: a A$100 deposit, then the rest split evenly. If you enter only stock delivery or balance, the other takes what is left.
+                                    </p>
+                                    {pricing.paymentSchedule.error && (
+                                        <div className="quote-error" role="alert">{pricing.paymentSchedule.error}</div>
+                                    )}
+                                </>
+                            )}
+
+                            {solarEnabled && (
+                                <>
+                                    <h3 className="quote-subhead">State support (Solar Victoria)</h3>
+                                    <div className="state-support-list">
+                                        <label className="quote-checkbox">
+                                            <input
+                                                type="checkbox"
+                                                name="solarVicRebate"
+                                                checked={Boolean(draft.prices.solarVicRebate)}
+                                                onChange={handleSolarVicToggle}
+                                            />
+                                            <span>
+                                                Solar Victoria rebate
+                                                <small className="quote-optional"> — 50% of eligible solar cost after discounts, up to A$1,400</small>
+                                            </span>
+                                        </label>
+                                        <label className="quote-checkbox">
+                                            <input
+                                                type="checkbox"
+                                                name="solarVicLoan"
+                                                checked={Boolean(draft.prices.solarVicLoan)}
+                                                onChange={handleSolarVicToggle}
+                                            />
+                                            <span>
+                                                Solar Victoria interest-free loan
+                                                <small className="quote-optional"> — Matches eligible rebate up to A$1,400 (repayable finance)</small>
+                                            </span>
+                                        </label>
+                                    </div>
+                                    <p className="quote-note">
+                                        Rebate and loan figures are estimates subject to eligibility and approval.
+                                    </p>
+                                </>
+                            )}
 
                             <QuoteSummaryCard pricing={pricing} />
                         </>
@@ -925,24 +983,24 @@ export default function QuoteBuilder({ companyProfile, initialProposal = null, o
                             <div className="quote-form-grid">
                                 <label>
                                     Electricity price (A$ per kWh)
-                                    <input name="importRate" type="number" min="0" step="0.01" value={draft.savings.importRate} onChange={onSavingsChange} />
+                                    <input name="importRate" type="number" min="0" step="any" value={draft.savings.importRate} onChange={onSavingsChange} />
                                 </label>
                                 <label>
                                     Feed-in tariff (A$ per kWh)
-                                    <input name="feedIn" type="number" min="0" step="0.005" value={draft.savings.feedIn} onChange={onSavingsChange} />
+                                    <input name="feedIn" type="number" min="0" step="any" value={draft.savings.feedIn} onChange={onSavingsChange} />
                                 </label>
                                 <label>
                                     Daily supply charge (A$)
-                                    <input name="supplyCharge" type="number" min="0" step="0.01" value={draft.savings.supplyCharge} onChange={onSavingsChange} />
+                                    <input name="supplyCharge" type="number" min="0" step="any" value={draft.savings.supplyCharge} onChange={onSavingsChange} />
                                 </label>
                                 <label>
                                     Solar used during the day (%)
-                                    <input name="selfConsumptionPct" type="number" min="0" max="100" step="1" value={draft.savings.selfConsumptionPct} onChange={onSavingsChange} />
+                                    <input name="selfConsumptionPct" type="number" min="0" max="100" step="any" value={draft.savings.selfConsumptionPct} onChange={onSavingsChange} />
                                     <span className="stc-helper">About 30–40% for most homes; higher if someone is home in the day</span>
                                 </label>
                                 <label>
                                     Yearly electricity price rise (%)
-                                    <input name="escalationPct" type="number" min="0" max="15" step="0.5" value={draft.savings.escalationPct} onChange={onSavingsChange} />
+                                    <input name="escalationPct" type="number" min="0" max="15" step="any" value={draft.savings.escalationPct} onChange={onSavingsChange} />
                                 </label>
                                 <div className="quote-derived">
                                     <span>Tariff defaults</span>
@@ -956,7 +1014,7 @@ export default function QuoteBuilder({ companyProfile, initialProposal = null, o
                                 What the customer will see
                                 <span className="estimate-tag">Estimate</span>
                             </h3>
-                            <SavingsPanel performance={performance} />
+                            <SavingsPanel performance={performance} showPayback={false} />
                         </>
                     )}
 
@@ -999,7 +1057,6 @@ export default function QuoteBuilder({ companyProfile, initialProposal = null, o
                                             </p>
                                             <p>
                                                 Roof: {roofTypeLabel(draft.roof.roofType) ?? 'Not provided'}
-                                                {draft.roof.pitchDirection?.trim() ? `, ${draft.roof.pitchDirection.trim()}` : ''}
                                             </p>
                                         </>
                                     )}
@@ -1056,8 +1113,12 @@ export default function QuoteBuilder({ companyProfile, initialProposal = null, o
 
                             <QuoteSummaryCard pricing={pricing} />
 
-                            <h3 className="quote-subhead">Generation &amp; savings</h3>
-                            <SavingsPanel performance={performance} />
+                            {solarEnabled && (
+                                <>
+                                    <h3 className="quote-subhead">Generation &amp; savings</h3>
+                                    <SavingsPanel performance={performance} showPayback={false} />
+                                </>
+                            )}
 
                             <h3 className="quote-subhead">What the customer receives</h3>
                             <div className="delivery-mode-grid" role="radiogroup" aria-label="Customer delivery mode">

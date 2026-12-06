@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import AgreementReviewModal, { AgreementDocIcon } from './AgreementReviewModal.jsx'
 import PricingTable from './PricingTable.jsx'
+import ProposalCover from './ProposalCover.jsx'
+import ProposalSystemSummary from './ProposalSystemSummary.jsx'
 import QuoteSummaryCard from './QuoteSummaryCard.jsx'
 import RoofImageryPanel from './RoofImageryPanel.jsx'
 import SavingsPanel from './SavingsPanel.jsx'
@@ -25,6 +27,7 @@ import {
     formatDateTime,
     inferServicesFromSystem,
     labelFor,
+    buildPaymentSchedule,
     money,
     normalizeSavedPricing,
     performanceFromSaved,
@@ -48,24 +51,28 @@ function validUntilDate(createdAt) {
     return formatDate(date.toISOString())
 }
 
-function buildPaymentMilestones(total, depositAmount) {
+// Stock delivery and balance come from the installer's saved schedule when set; otherwise the default split applies.
+function buildPaymentMilestones(total, depositAmount, overrides) {
     const amount = Math.max(0, toNumber(total))
     if (amount <= 0) return []
-    const deposit = depositAmount === null || depositAmount === undefined
-        ? Math.min(200, amount)
-        : Math.min(Math.max(0, toNumber(depositAmount)), amount)
-    const remaining = Math.max(0, amount - deposit)
-    const stockDelivery = Number((remaining / 2).toFixed(2))
-    const balance = Number((remaining - stockDelivery).toFixed(2))
+    const schedule = buildPaymentSchedule({
+        total: amount,
+        deposit: depositAmount === null ? null : Math.min(toNumber(depositAmount), amount),
+        stockDelivery: overrides?.stock_delivery,
+        balance: overrides?.balance,
+    })
     return [
-        { step: 1, title: 'Deposit', note: 'On acceptance', amount: deposit },
-        { step: 2, title: 'Stock delivery', note: 'When your equipment is delivered', amount: stockDelivery },
-        { step: 3, title: 'Balance', note: 'When the installation is complete', amount: balance },
+        { step: 1, title: 'Deposit', note: 'On acceptance', amount: schedule.deposit },
+        { step: 2, title: 'Stock delivery', note: 'When your equipment is delivered', amount: schedule.stockDelivery },
+        { step: 3, title: 'Balance', note: 'When the installation is complete', amount: schedule.balance },
     ]
 }
 
 function SystemFlowDiagram({ mode, hasBattery, hasSolar }) {
     const isDay = mode === 'day'
+    // In the day, solar powers the home and charges the battery. A battery-only proposal is
+    // treated the same way because the battery is only usable alongside solar.
+    const solarLit = isDay && (hasSolar || hasBattery)
     return (
         <div className={`system-diagram ${isDay ? 'is-day' : 'is-night'}`}>
             <svg viewBox="0 0 420 190" role="img" aria-label={`Solar and battery flow in ${mode} mode`}>
@@ -74,7 +81,7 @@ function SystemFlowDiagram({ mode, hasBattery, hasSolar }) {
                 {/* Connection lines */}
                 <path
                     d="M 110 62 L 210 62 L 210 112"
-                    className={`diagram-flow ${isDay && hasSolar ? 'is-active' : ''}`}
+                    className={`diagram-flow ${solarLit ? 'is-active' : ''}`}
                 />
                 <path
                     d="M 210 112 L 310 112"
@@ -87,7 +94,7 @@ function SystemFlowDiagram({ mode, hasBattery, hasSolar }) {
 
                 {/* Solar Node */}
                 <g transform="translate(26, 30)">
-                    <rect width="88" height="60" rx="10" className={`diagram-node ${isDay && hasSolar ? 'is-lit' : ''}`} />
+                    <rect width="88" height="60" rx="10" className={`diagram-node ${solarLit ? 'is-lit' : ''}`} />
                     <text x="44" y="27" textAnchor="middle" className="diagram-icon">{isDay ? '☀' : '☾'}</text>
                     <text x="44" y="45" textAnchor="middle" className="diagram-label">
                         {hasSolar ? 'Solar panels' : 'Solar'}
@@ -163,6 +170,8 @@ export default function PublicProposalView({ token }) {
     const [payingDeposit, setPayingDeposit] = useState(false)
     const [depositError, setDepositError] = useState(null)
     const [depositNotice, setDepositNotice] = useState(initialDeposit.notice)
+    // The cover opens first for normal links. Payment return links skip it.
+    const [coverOpen, setCoverOpen] = useState(!initialDeposit.hasQuery)
 
     useEffect(() => {
         let ignore = false
@@ -287,7 +296,11 @@ export default function PublicProposalView({ token }) {
         isAccepted && signature && deposit && !depositPaid
         && deposit.online_payment_available && depositAmount >= 1,
     )
-    const milestones = buildPaymentMilestones(estimatedTotal, depositAmount)
+    const milestones = buildPaymentMilestones(
+        estimatedTotal,
+        depositAmount,
+        normalizedPricing.paymentType === 'finance' ? null : pricing.payment_schedule,
+    )
     const services = inferServicesFromSystem(system)
     const hasSolar = services.includes('solar_pv')
     const hasBattery = services.includes('battery') || toNumber(system.battery_capacity_kwh) > 0 || Boolean(system.battery_model)
@@ -295,10 +308,15 @@ export default function PublicProposalView({ token }) {
     const savings = performance?.savings
     const issuedLabel = formatDate(system.valid_from) ?? formatDate(proposal?.created_at) ?? 'Not provided'
     const validUntilLabel = formatDate(system.valid_until) ?? validUntilDate(system.valid_from || proposal?.created_at) ?? '14 days'
+    const coverActive = Boolean(proposal) && coverOpen
+    const siteAddress = proposal
+        ? `${proposal.installation_address}, ${proposal.suburb} ${labelFor(STATES, proposal.state) || proposal.state} ${proposal.postcode}`
+        : ''
 
     return (
         <div className="public-shell">
             <main className="public-card public-studio-card">
+                {!coverActive && (
                 <header className="public-head">
                     <div>
                         <div className="eyebrow">Solar Proposal</div>
@@ -325,14 +343,38 @@ export default function PublicProposalView({ token }) {
                         </div>
                     )}
                 </header>
+                )}
 
                 {loading && <p className="proposal-state" role="status">Loading your proposal…</p>}
                 {error && <div className="quote-error" role="alert">{error}</div>}
 
-                {proposal && (
+                {coverActive && (
+                    <ProposalCover
+                        company={company}
+                        system={system}
+                        customerName={proposal.customer_name}
+                        address={siteAddress}
+                        referenceCode={referenceCode}
+                        issuedLabel={issuedLabel}
+                        validUntilLabel={validUntilLabel}
+                        total={estimatedTotal}
+                        depositAmount={depositAmount}
+                        depositRequired={Boolean(deposit && deposit.status !== 'not_required')}
+                        signed={isAccepted}
+                        depositPaid={depositPaid}
+                        showPath={!isSimpleEstimate}
+                        onOpen={() => {
+                            // Signed proposals open on progress; open ones start with the system details.
+                            setActiveTab(isAccepted ? 'progress' : 'system')
+                            setCoverOpen(false)
+                        }}
+                    />
+                )}
+
+                {proposal && !coverActive && (
                     <>
                         <div className="public-tabs" role="tablist" aria-label="Proposal sections">
-                            {TABS.map(([id, label]) => (
+                            {TABS.filter(([id]) => id !== 'savings' || hasSolar).map(([id, label]) => (
                                 <button
                                     key={id}
                                     type="button"
@@ -373,12 +415,6 @@ export default function PublicProposalView({ token }) {
                                             <span>Estimated yearly savings</span>
                                             <strong>{money(savings.year1Savings)}</strong>
                                         </div>
-                                        {savings.paybackYears !== null && (
-                                            <div className="public-meta-card">
-                                                <span>Pays for itself in</span>
-                                                <strong>{savings.paybackYears} years</strong>
-                                            </div>
-                                        )}
                                         <div className="public-meta-card">
                                             <span>Savings over 25 years</span>
                                             <strong>{money(Math.round(savings.savings25yr))}</strong>
@@ -512,19 +548,29 @@ export default function PublicProposalView({ token }) {
 
                         {activeTab === 'system' && (
                             <div className="public-tab-panel" role="tabpanel">
-                                <section className="proposal-section is-wide">
-                                    <h3>Site satellite view</h3>
-                                    <RoofImageryPanel
-                                        address={proposal.installation_address}
-                                        suburb={proposal.suburb}
-                                        state={proposal.state}
-                                        postcode={proposal.postcode}
-                                        panelWatts={system.panel_watts}
-                                        designer={roof.designer}
-                                        compact
-                                    />
-                                </section>
+                                <ProposalSystemSummary
+                                    system={system}
+                                    performance={performance}
+                                    hasSolar={hasSolar}
+                                    hasBattery={hasBattery}
+                                />
 
+                                {hasSolar && roof.show_satellite !== false && (
+                                    <section className="proposal-section is-wide">
+                                        <h3>Site satellite view</h3>
+                                        <RoofImageryPanel
+                                            address={proposal.installation_address}
+                                            suburb={proposal.suburb}
+                                            state={proposal.state}
+                                            postcode={proposal.postcode}
+                                            panelWatts={system.panel_watts}
+                                            designer={roof.designer}
+                                            compact
+                                        />
+                                    </section>
+                                )}
+
+                                {(hasSolar || hasBattery) && (
                                 <section className="proposal-section is-wide">
                                     <div className="public-diagram-head">
                                         <h3>How your system works</h3>
@@ -561,6 +607,7 @@ export default function PublicProposalView({ token }) {
                                                 : 'At night, your home seamlessly draws power from the grid.')}
                                     </p>
                                 </section>
+                                )}
 
                                 <section className="proposal-section is-wide">
                                     <h3>Proposed system specifications</h3>
@@ -636,18 +683,19 @@ export default function PublicProposalView({ token }) {
                                                 <dd>{system.air_con_model || 'Included'}</dd>
                                             </div>
                                         )}
-                                        <div className="proposal-field">
-                                            <dt>Roof</dt>
-                                            <dd>
-                                                {[
-                                                    roofTypeLabel(roof.roof_type),
-                                                    roof.pitch_direction,
-                                                    labelFor(SHADING_LEVELS, roof.shading),
-                                                ]
-                                                    .filter(Boolean)
-                                                    .join(' · ') || 'Not provided'}
-                                            </dd>
-                                        </div>
+                                        {hasSolar && (
+                                            <div className="proposal-field">
+                                                <dt>Roof</dt>
+                                                <dd>
+                                                    {[
+                                                        roofTypeLabel(roof.roof_type),
+                                                        labelFor(SHADING_LEVELS, roof.shading),
+                                                    ]
+                                                        .filter(Boolean)
+                                                        .join(' · ') || 'Not provided'}
+                                                </dd>
+                                            </div>
+                                        )}
                                     </dl>
                                 </section>
 
@@ -665,7 +713,7 @@ export default function PublicProposalView({ token }) {
                                         Your generation &amp; savings
                                         <span className="estimate-tag">Estimate</span>
                                     </h3>
-                                    <SavingsPanel performance={performance} audience="customer" />
+                                    <SavingsPanel performance={performance} audience="customer" showPayback={false} />
                                 </section>
                             </div>
                         )}
@@ -923,6 +971,10 @@ export default function PublicProposalView({ token }) {
                         </form>
                     </div>
                 )}
+                <p className="public-powered">
+                    Powered by{' '}
+                    <a href="https://www.alignsolar-au.site" target="_blank" rel="noopener noreferrer">alignsolar-au.site</a>
+                </p>
             </main>
         </div>
     )

@@ -222,8 +222,9 @@ export default function AgreementReviewModal({
                                     system.panel_count
                                         ? `${system.panel_count}${system.panel_watts ? ` × ${system.panel_watts}W` : ' panels'}${[labelFor(SOLAR_BRANDS, system.panel_brand) || system.panel_brand, system.panel_model].filter(Boolean).length ? ` ${[labelFor(SOLAR_BRANDS, system.panel_brand) || system.panel_brand, system.panel_model].filter(Boolean).join(' ')}` : ''}`
                                         : null,
-                                    system.inverter_model || system.inverter_type
-                                        ? `Inverter: ${[labelFor(INVERTER_TYPES, system.inverter_type), system.inverter_model].filter(Boolean).join(' · ')}`
+                                    ['solar_pv', 'battery'].some((id) => inferServicesFromSystem(system).includes(id))
+                                        && (system.inverter_model || system.inverter_type)
+                                        ? `Inverter:${[labelFor(INVERTER_TYPES, system.inverter_type), system.inverter_model].filter(Boolean).join(' · ')}`
                                         : null,
                                     system.battery_capacity_kwh || system.battery_model
                                         ? `Battery: ${formatBatteryCapacity(system.battery_capacity_kwh)}${system.battery_model ? ` (${system.battery_model})` : ''}`

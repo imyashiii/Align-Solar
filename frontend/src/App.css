@@ -1987,6 +1987,24 @@ td {
     gap: 8px;
 }
 
+.public-powered {
+    margin: 8px 0 0;
+    padding-bottom: 20px;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 700;
+    text-align: right;
+}
+
+.public-powered a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.public-powered a:hover {
+    text-decoration: underline;
+}
+
 .public-sticky-footer {
     position: sticky;
     bottom: 0;

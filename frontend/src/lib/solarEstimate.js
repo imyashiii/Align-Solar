@@ -10,7 +10,7 @@ export const CER_ZONE_RATINGS = { 1: 1.622, 2: 1.536, 3: 1.382, 4: 1.185 }
 
 // Share of a north-facing array's output at a typical 15–25° pitch.
 export const ROOF_FACING_OPTIONS = [
-    ['auto', 'Automatic (from pitch direction)'],
+    ['auto', 'Automatic (north)'],
     ['N', 'North'],
     ['NE', 'North-east'],
     ['NW', 'North-west'],
@@ -77,31 +77,10 @@ function round(value, places = 0) {
     return Math.round(value * f) / f
 }
 
-// Reads "22° North", "NE", "north west", "E/W" and so on.
-export function facingFromText(text) {
-    const t = String(text || '').toLowerCase()
-    if (!t.trim()) return null
-    if (/flat/.test(t)) return 'FLAT'
-    if (/east\s*[/&-]?\s*west|\be\s*\/\s*w\b/.test(t)) return 'EW'
-    const patterns = [
-        ['NE', /north[\s-]*east|\bne\b/],
-        ['NW', /north[\s-]*west|\bnw\b/],
-        ['SE', /south[\s-]*east|\bse\b/],
-        ['SW', /south[\s-]*west|\bsw\b/],
-        ['N', /north|\bn\b/],
-        ['S', /south|\bs\b/],
-        ['E', /east|\be\b/],
-        ['W', /west|\bw\b/],
-    ]
-    for (const [code, re] of patterns) {
-        if (re.test(t)) return code
-    }
-    return null
-}
-
-export function resolveFacing(roofFacing, pitchDirection) {
+// Roof facing comes from the saved setting. Unset or 'auto' is treated as north.
+export function resolveFacing(roofFacing) {
     if (roofFacing && roofFacing !== 'auto' && FACING_FACTORS[roofFacing]) return roofFacing
-    return facingFromText(pitchDirection) || 'N'
+    return 'N'
 }
 
 export function estimateProduction({ kw, zone, facing = 'N', shading = 'none' }) {

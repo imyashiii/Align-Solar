@@ -14,17 +14,17 @@ export default function PricingTable({ lines }) {
                 <thead>
                     <tr>
                         <th scope="col">Included item</th>
-                        <th scope="col" className="num">Qty</th>
+                        <th scope="col" className="num">Qty / length</th>
                     </tr>
                 </thead>
                 <tbody>
                     {lines.map((line, index) => (
                         <tr key={`${line.label}-${index}`}>
-                            <td>
-                                {line.label}
-                                {line.kind === 'optional' && <span className="line-tag">Optional</span>}
+                            <td>{line.label}</td>
+                            <td className="num">
+                                {line.quantity ?? 1}
+                                {line.unit === 'm' ? ' m' : ''}
                             </td>
-                            <td className="num">{line.quantity ?? 1}</td>
                         </tr>
                     ))}
                 </tbody>

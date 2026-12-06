@@ -10,7 +10,7 @@ export default function QuoteSummaryCard({ pricing }) {
     const gstIncluded = pricing.gstIncluded ?? Number((subtotal / 11).toFixed(2))
     const totalInclLoan = pricing.totalInclLoan ?? Math.max(0, subtotal - solarStc - batteryIncentive - stateRebate - discount)
     const payable = pricing.estimatedTotal ?? Math.max(0, totalInclLoan - govLoan)
-    const depositDue = pricing.depositDue ?? (payable > 0 ? Math.min(200, payable) : 0)
+    const depositDue = pricing.depositDue ?? (payable > 0 ? Math.min(100, payable) : 0)
 
     return (
         <div className="quote-summary-card">

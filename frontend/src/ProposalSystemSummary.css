@@ -1,0 +1,173 @@
+/* System summary at the top of the customer's system tab. Uses the shared tokens from index.css. */
+
+.system-summary {
+    display: grid;
+    gap: 22px;
+    padding: 24px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    box-shadow: var(--shadow-card);
+}
+
+.system-summary-head {
+    display: grid;
+    gap: 4px;
+}
+
+.system-summary-eyebrow {
+    margin: 0;
+    color: var(--green-link);
+    font-size: 12px;
+    font-weight: 750;
+    letter-spacing: 1.1px;
+    text-transform: uppercase;
+}
+
+.system-summary-head h3 {
+    margin: 0;
+    color: var(--green-950);
+    font-size: 24px;
+    font-weight: 760;
+    letter-spacing: -0.5px;
+}
+
+.system-summary-head p:last-child {
+    margin: 0;
+    color: var(--ink-soft);
+    font-size: 14px;
+}
+
+.system-tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 12px;
+}
+
+.system-tile {
+    display: grid;
+    align-content: start;
+    gap: 6px;
+    border: 1px solid var(--line-soft);
+    border-radius: var(--radius);
+    padding: 16px;
+    background: var(--paper);
+}
+
+.system-tile span {
+    color: var(--ink-soft);
+    font-size: 13px;
+    font-weight: 650;
+}
+
+.system-tile strong {
+    color: var(--green-950);
+    font-size: 26px;
+    font-weight: 760;
+    letter-spacing: -0.6px;
+    overflow-wrap: anywhere;
+}
+
+.system-tile small {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.45;
+}
+
+.system-tile.is-highlight {
+    border-color: var(--green-700);
+    background: var(--green-900);
+}
+
+.system-tile.is-highlight span,
+.system-tile.is-highlight small {
+    color: #b9cec3;
+}
+
+.system-tile.is-highlight strong {
+    color: #fff;
+}
+
+/* Equipment cards */
+
+.system-equipment {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.system-equipment-card {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    gap: 14px;
+    border: 1px solid var(--line-soft);
+    border-radius: var(--radius);
+    padding: 16px;
+    background: var(--surface);
+}
+
+.system-equipment-badge {
+    display: grid;
+    min-width: 46px;
+    height: 46px;
+    padding: 0 6px;
+    place-items: center;
+    border-radius: 12px;
+    color: var(--green-950);
+    background: var(--lime-soft);
+    border: 1px solid var(--lime-line);
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+}
+
+.system-equipment-card h4 {
+    margin: 0;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+}
+
+.system-equipment-card strong {
+    display: block;
+    margin-top: 4px;
+    color: var(--green-950);
+    font-size: 16px;
+    font-weight: 740;
+    overflow-wrap: anywhere;
+}
+
+.system-equipment-card p {
+    margin: 4px 0 0;
+    color: var(--ink-soft);
+    font-size: 13px;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+}
+
+.system-summary-note {
+    margin: 0;
+    padding-top: 14px;
+    border-top: 1px solid var(--line-soft);
+    color: var(--muted);
+    font-size: 12.5px;
+    line-height: 1.55;
+}
+
+@media (max-width: 760px) {
+    .system-summary {
+        padding: 18px;
+    }
+
+    .system-tiles,
+    .system-equipment {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .system-tile strong {
+        font-size: 22px;
+    }
+}

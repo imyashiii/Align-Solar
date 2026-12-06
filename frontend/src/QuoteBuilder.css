@@ -158,6 +158,23 @@
     font-weight: 600;
 }
 
+/* Pricing step: each caption sits on one line with its input directly under it,
+   so the inputs in every row line up whatever the hints say. */
+.quote-form-grid.quote-price-grid label {
+    display: block;
+}
+
+.quote-form-grid.quote-price-grid label > input,
+.quote-form-grid.quote-price-grid label > select {
+    display: block;
+    margin-top: 6px;
+}
+
+/* Payment schedule: three stages side by side so the row stays symmetrical. */
+.quote-form-grid.quote-schedule-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
 .quote-form-grid input,
 .quote-form-grid select,
 .quote-form-grid textarea,
@@ -230,6 +247,11 @@
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: 22px;
     align-items: start;
+}
+
+/* No solar selected: no roof map, so the form takes the full width. */
+.quote-roof-layout.is-form-only {
+    grid-template-columns: minmax(0, 1fr);
 }
 
 .roof-map {
@@ -801,7 +823,8 @@
         padding-left: 16px;
     }
 
-    .quote-form-grid {
+    .quote-form-grid,
+    .quote-form-grid.quote-schedule-grid {
         grid-template-columns: 1fr;
     }
 

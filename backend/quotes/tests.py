@@ -710,7 +710,19 @@ class ProposalPdfPerformanceTests(APITestCase):
         self.assertTrue(pdf.startswith(b"%PDF-1.4"))
         self.assertIn(b"ESTIMATED GENERATION & SAVINGS", pdf)
         self.assertIn(b"10,274 kWh", pdf)
-        self.assertIn(b"5.4 years", pdf)
+        # The customer PDF leaves the payback period out.
+        self.assertNotIn(b"Payback", pdf)
+        self.assertNotIn(b"5.4 years", pdf)
+
+    def test_pdf_has_powered_by_footer_on_every_page(self):
+        import re
+
+        from .pdf import render_proposal_pdf
+
+        pdf = render_proposal_pdf(self._payload(None))
+        pages = int(re.search(rb"/Count (\d+)", pdf).group(1))
+        self.assertGreaterEqual(pages, 1)
+        self.assertEqual(pdf.count(b"Powered by alignsolar-au.site"), pages)
 
     def test_pdf_without_performance_still_renders(self):
         from .pdf import render_proposal_pdf
@@ -719,6 +731,52 @@ class ProposalPdfPerformanceTests(APITestCase):
             pdf = render_proposal_pdf(self._payload(performance))
             self.assertTrue(pdf.startswith(b"%PDF-1.4"))
             self.assertNotIn(b"ESTIMATED GENERATION", pdf)
+
+    def test_pdf_omits_inverter_without_solar_or_battery(self):
+        from .pdf import render_proposal_pdf
+
+        def payload(services):
+            return {
+                "id": 9,
+                "customer_name": "Test Customer",
+                "system_details": {
+                    "services": services,
+                    "inverter_type": "hybrid",
+                    "inverter_model": "INV-TEST-77",
+                },
+                "pricing": {"system_price": 1000, "estimated_total": 900},
+            }
+
+        self.assertNotIn(b"INV-TEST-77", render_proposal_pdf(payload(["heat_pump"])))
+        self.assertIn(b"INV-TEST-77", render_proposal_pdf(payload(["solar_pv"])))
+        self.assertIn(b"INV-TEST-77", render_proposal_pdf(payload(["battery"])))
+
+    def test_direct_payment_schedule_defaults_and_overrides(self):
+        from .pdf import _direct_payment_schedule
+
+        # Default: A$100 deposit, the rest split evenly.
+        self.assertEqual(_direct_payment_schedule(2800, 100, {}), (100.0, 1350.0, 1350.0))
+        # One stage entered: the other takes what is left.
+        self.assertEqual(
+            _direct_payment_schedule(2800, 100, {"payment_schedule": {"stock_delivery": 1000}}),
+            (100.0, 1000.0, 1700.0),
+        )
+        self.assertEqual(
+            _direct_payment_schedule(2800, 100, {"payment_schedule": {"balance": 500}}),
+            (100.0, 2200.0, 500.0),
+        )
+        # Both entered: used as given.
+        self.assertEqual(
+            _direct_payment_schedule(2800, 500, {"payment_schedule": {"stock_delivery": 1000, "balance": 1300}}),
+            (500.0, 1000.0, 1300.0),
+        )
+        # A zero deposit is honoured rather than replaced by the default.
+        self.assertEqual(_direct_payment_schedule(2800, 0, {}), (0.0, 1400.0, 1400.0))
+        # Blank or junk overrides fall back to the default split.
+        self.assertEqual(
+            _direct_payment_schedule(2800, 100, {"payment_schedule": {"stock_delivery": "", "balance": "x"}}),
+            (100.0, 1350.0, 1350.0),
+        )
 
 
 @override_settings(
