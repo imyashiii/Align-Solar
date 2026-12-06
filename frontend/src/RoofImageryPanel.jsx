@@ -135,6 +135,8 @@ export default function RoofImageryPanel({
     onLayoutChange,
     editable = false,
     compact = false,
+    showSatellite = true,
+    onShowSatelliteChange = null,
 }) {
     const mapContainerRef = useRef(null)
     const mapRef = useRef(null)
@@ -145,7 +147,7 @@ export default function RoofImageryPanel({
     const [selectedZoneId, setSelectedZoneId] = useState(() => zones[0]?.id || null)
     const [drawing, setDrawing] = useState(false)
     const [draftPoints, setDraftPoints] = useState([])
-    const [baseLayer, setBaseLayer] = useState('satellite')
+    const baseLayer = showSatellite ? 'satellite' : 'street'
     const [searchText, setSearchText] = useState(() =>
         [address, suburb, state, postcode].filter(Boolean).join(', '),
     )
@@ -485,22 +487,20 @@ export default function RoofImageryPanel({
                     </span>
                 </div>
 
-                <div className="roof-map-controls">
-                    <button
-                        type="button"
-                        className={`roof-map-btn ${baseLayer === 'satellite' ? 'is-active' : ''}`}
-                        onClick={() => setBaseLayer('satellite')}
-                    >
-                        Satellite
-                    </button>
-                    <button
-                        type="button"
-                        className={`roof-map-btn ${baseLayer === 'street' ? 'is-active' : ''}`}
-                        onClick={() => setBaseLayer('street')}
-                    >
-                        Street
-                    </button>
-                </div>
+                {/* Only the proposal builder can switch this; customer and installer views have no toggle. */}
+                {editable && onShowSatelliteChange && (
+                    <div className="roof-map-controls">
+                        <button
+                            type="button"
+                            role="switch"
+                            aria-checked={showSatellite}
+                            className={`roof-map-btn ${showSatellite ? 'is-active' : ''}`}
+                            onClick={() => onShowSatelliteChange(!showSatellite)}
+                        >
+                            Satellite {showSatellite ? 'on' : 'off'}
+                        </button>
+                    </div>
+                )}
             </div>
 
             {locateNote && <div className="roof-map-note">{locateNote}</div>}

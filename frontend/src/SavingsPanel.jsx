@@ -109,7 +109,7 @@ function MonthlyProductionChart({ monthlyKwh }) {
 }
 
 // `performance` comes from calculatePerformance() or performanceFromSaved().
-export default function SavingsPanel({ performance, audience = 'installer' }) {
+export default function SavingsPanel({ performance, audience = 'installer', showPayback = true }) {
     if (!performance || !performance.production || performance.production.annualKwh <= 0) {
         return (
             <p className="pricing-empty">
@@ -137,11 +137,13 @@ export default function SavingsPanel({ performance, audience = 'installer' }) {
                     <strong>{savings ? money(savings.year1Savings) : '—'}</strong>
                     <small>{savings ? `About ${money(savings.monthlySavings)} a month` : 'Needs the monthly bill'}</small>
                 </div>
-                <div className="savings-tile is-highlight">
-                    <span>Payback period</span>
-                    <strong>{payback !== null && payback !== undefined ? `${payback} years` : '—'}</strong>
-                    <small>{savings?.netCost > 0 ? `On ${money(savings.netCost)} outlay` : 'Needs a price'}</small>
-                </div>
+                {showPayback && (
+                    <div className="savings-tile is-highlight">
+                        <span>Payback period</span>
+                        <strong>{payback !== null && payback !== undefined ? `${payback} years` : '—'}</strong>
+                        <small>{savings?.netCost > 0 ? `On ${money(savings.netCost)} outlay` : 'Needs a price'}</small>
+                    </div>
+                )}
                 <div className="savings-tile">
                     <span>25-year savings</span>
                     <strong>{savings ? money(Math.round(savings.savings25yr)) : '—'}</strong>

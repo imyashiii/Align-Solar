@@ -209,12 +209,14 @@ export const SHADING_LEVELS = [
     ['heavy', 'Heavy shading'],
 ]
 
+// unit: 'each' is a count; 'm' is a length in metres.
 export const OPTIONAL_ITEM_PRESETS = [
-    { label: 'Bollard', name: 'Bollard' },
-    { label: 'Canopy', name: 'Canopy' },
-    { label: 'Smoke alarm', name: 'Smoke alarm' },
-    { label: 'Concrete slab', name: 'Concrete slab' },
-    { label: 'Custom item', name: '' },
+    { label: 'Wiring included', name: 'Wiring included', unit: 'm' },
+    { label: 'Bollard', name: 'Bollard', unit: 'each' },
+    { label: 'Canopy', name: 'Canopy', unit: 'each' },
+    { label: 'Smoke alarm', name: 'Smoke alarm', unit: 'each' },
+    { label: 'Concrete slab', name: 'Concrete slab', unit: 'each' },
+    { label: 'Custom item', name: '', unit: 'each' },
 ]
 
 export const ROOF_IMAGERY_STATUS = 'awaiting_provider'
@@ -303,11 +305,13 @@ function isoDateOffset(days = 0) {
     return date.toISOString().slice(0, 10)
 }
 
-export function createItem(name = '') {
+export function createItem(name = '', unit = 'each') {
     return {
         id: `item-${Math.random().toString(36).slice(2, 10)}`,
         name,
-        quantity: '1',
+        unit,
+        // Lengths start empty so the installer has to enter the metres.
+        quantity: unit === 'm' ? '' : '1',
     }
 }
 
@@ -320,7 +324,7 @@ export function createEmptyDraft() {
             phone: '',
             address: '',
             suburb: '',
-            state: 'NSW',
+            state: 'VIC',
             postcode: '',
             monthlyBill: '',
             electricalPhase: '',
@@ -331,13 +335,13 @@ export function createEmptyDraft() {
         },
         roof: {
             roofType: '',
-            pitchDirection: '',
             shading: 'none',
             usableAreaM2: '',
             panelCount: '',
             layoutNotes: '',
             cerZone: 'auto',
             designer: null,
+            showSatellite: true,
         },
         system: {
             panelBrand: '',
@@ -361,7 +365,7 @@ export function createEmptyDraft() {
             description: '',
         },
         prices: {
-            priceMode: 'before_rebate',
+            priceMode: 'after_rebate',
             totalPrice: '',
             commission: '',
             discount: '',
@@ -370,6 +374,8 @@ export function createEmptyDraft() {
             stateRebate: '',
             govLoan: '',
             deposit: '',
+            stockDelivery: '',
+            balance: '',
             paymentType: 'direct',
             financeMonthly: '',
             financeTermMonths: '',
@@ -428,13 +434,13 @@ export function draftFromProposal(record) {
         },
         roof: {
             roofType: roof.roof_type || '',
-            pitchDirection: roof.pitch_direction || (roof.tilt_degrees ? `${roof.tilt_degrees}°` : ''),
             shading: roof.shading || 'none',
             usableAreaM2: !isBlank(roof.usable_area_m2) ? String(roof.usable_area_m2) : '',
             panelCount: toNumber(system.panel_count) > 0 ? String(system.panel_count) : '',
             layoutNotes: roof.layout_notes || '',
             cerZone: roof.cer_zone || 'auto',
             designer: roof.designer || null,
+            showSatellite: roof.show_satellite !== false,
         },
         system: {
             panelBrand: labelFor(SOLAR_BRANDS, system.panel_brand) || system.panel_brand || '',
@@ -449,7 +455,7 @@ export function draftFromProposal(record) {
             airConModel: system.air_con_model || '',
         },
         items: storedItems.map((item) => ({
-            ...createItem(item.name || item.label || ''),
+            ...createItem(item.name || item.label || '', item.unit === 'm' ? 'm' : 'each'),
             quantity: String(toNumber(item.quantity) || 1),
         })),
         switchboard: {
@@ -474,6 +480,8 @@ export function draftFromProposal(record) {
             stateRebate: numberOrEmpty(pricing.state_rebate_estimate),
             govLoan: numberOrEmpty(pricing.gov_loan_estimate),
             deposit: !isBlank(pricing.deposit_due) ? String(pricing.deposit_due) : '',
+            stockDelivery: isBlank(pricing.payment_schedule?.stock_delivery) ? '' : String(pricing.payment_schedule.stock_delivery),
+            balance: isBlank(pricing.payment_schedule?.balance) ? '' : String(pricing.payment_schedule.balance),
             paymentType: pricing.payment_type === 'finance' ? 'finance' : 'direct',
             financeMonthly: numberOrEmpty(pricing.finance?.monthly_repayment),
             financeTermMonths: numberOrEmpty(pricing.finance?.term_months),
@@ -527,7 +535,7 @@ export function calculatePerformance(draft, pricing = null) {
     const kw = solarEnabled ? solarSizeKw(draft) : 0
     const batteryKwh = batteryEnabled ? draft.system.batteryCapacity : 0
     const zone = effectiveCerZone(draft)
-    const facing = resolveFacing(settings.roofFacing, draft.roof.pitchDirection)
+    const facing = resolveFacing(settings.roofFacing)
     const production = estimateProduction({ kw, zone, facing, shading: draft.roof.shading })
     const stc = calculateStcs({
         kw,
@@ -659,6 +667,39 @@ function buildFinance(monthlyRepayment, termMonths) {
     }
 }
 
+function optionalAmount(value) {
+    return isBlank(value) ? null : toNumber(value)
+}
+
+// Direct-payment schedule. Each stage defaults to a A$100 deposit, then the rest split evenly.
+// An amount the installer enters replaces its default. If only one of stock delivery or balance
+// is entered, the other takes what is left after the deposit.
+export function buildPaymentSchedule({ total, deposit, stockDelivery, balance }) {
+    const amount = Math.max(0, toNumber(total))
+    const depositValue = isBlank(deposit) ? Math.min(100, amount) : Math.max(0, toNumber(deposit))
+    if (amount <= 0) return { deposit: depositValue, stockDelivery: 0, balance: 0, error: null }
+
+    const remaining = Number((amount - depositValue).toFixed(2))
+    let stock = isBlank(stockDelivery) ? null : Number(toNumber(stockDelivery).toFixed(2))
+    let final = isBlank(balance) ? null : Number(toNumber(balance).toFixed(2))
+    if (stock === null && final === null) {
+        stock = Number((remaining / 2).toFixed(2))
+        final = Number((remaining - stock).toFixed(2))
+    } else if (stock === null) {
+        stock = Number((remaining - final).toFixed(2))
+    } else if (final === null) {
+        final = Number((remaining - stock).toFixed(2))
+    }
+
+    let error = null
+    if (depositValue > amount) {
+        error = `The deposit cannot be more than the total price of ${money(amount)}.`
+    } else if (stock < 0 || final < 0 || Math.abs(stock + final - remaining) > 0.005) {
+        error = `Stock delivery and balance must each be A$0 or more and add up to ${money(remaining)}, the total less the deposit.`
+    }
+    return { deposit: depositValue, stockDelivery: stock, balance: final, error }
+}
+
 export function formatTenure(months) {
     const m = Math.round(toNumber(months))
     if (m <= 0) return null
@@ -752,6 +793,7 @@ export function calculatePricing(draft) {
         kind: 'optional',
         label: item.name.trim() || 'Optional item',
         quantity: toNumber(item.quantity) || 1,
+        unit: item.unit === 'm' ? 'm' : 'each',
     }))
 
     const boardLines = [
@@ -766,8 +808,9 @@ export function calculatePricing(draft) {
     const discount = toNumber(prices.discount)
     const solarStc = solarEnabled ? toNumber(prices.solarStc) : 0
     const batteryIncentive = batteryEnabled ? toNumber(prices.batteryIncentive) : 0
-    const stateRebate = toNumber(prices.stateRebate)
-    const govLoan = toNumber(prices.govLoan)
+    // Solar Victoria rebate and loan only apply to solar systems.
+    const stateRebate = solarEnabled ? toNumber(prices.stateRebate) : 0
+    const govLoan = solarEnabled ? toNumber(prices.govLoan) : 0
     const rebatesTotal = solarStc + batteryIncentive + stateRebate
     const incentivesTotal = rebatesTotal + discount
     const isAfterRebate = prices.priceMode === 'after_rebate'
@@ -775,9 +818,14 @@ export function calculatePricing(draft) {
     const totalInclLoan = Math.max(0, systemPrice - incentivesTotal)
     const estimatedTotal = isAfterRebate ? enteredPrice : Math.max(0, totalInclLoan - govLoan)
     const gstIncluded = Number((systemPrice / 11).toFixed(2))
-    const depositDue = !isBlank(prices.deposit)
-        ? toNumber(prices.deposit)
-        : (estimatedTotal > 0 ? Math.min(200, estimatedTotal) : 0)
+    // The payment schedule only applies to direct payment; finance uses the default deposit.
+    const isDirect = prices.paymentType !== 'finance'
+    const schedule = buildPaymentSchedule({
+        total: estimatedTotal,
+        deposit: isDirect ? prices.deposit : '',
+        stockDelivery: isDirect ? prices.stockDelivery : '',
+        balance: isDirect ? prices.balance : '',
+    })
 
     return {
         lines,
@@ -791,13 +839,14 @@ export function calculatePricing(draft) {
         stateRebate,
         govLoan,
         gstIncluded,
-        depositDue,
+        depositDue: schedule.deposit,
+        paymentSchedule: schedule,
         paymentType: prices.paymentType === 'finance' ? 'finance' : 'direct',
         finance: prices.paymentType === 'finance'
             ? buildFinance(prices.financeMonthly, prices.financeTermMonths)
             : null,
-        solarVicRebate: Boolean(prices.solarVicRebate),
-        solarVicLoan: Boolean(prices.solarVicLoan),
+        solarVicRebate: solarEnabled && Boolean(prices.solarVicRebate),
+        solarVicLoan: solarEnabled && Boolean(prices.solarVicLoan),
         totalInclLoan,
         incentivesTotal,
         estimatedTotal,
@@ -826,7 +875,7 @@ export function normalizeSavedPricing(pricing = {}) {
         : Number((systemPrice / 11).toFixed(2))
     const depositDue = pricing.deposit_due !== undefined
         ? toNumber(pricing.deposit_due)
-        : (estimatedTotal > 0 ? Math.min(200, estimatedTotal) : 0)
+        : (estimatedTotal > 0 ? Math.min(100, estimatedTotal) : 0)
 
     return {
         systemPrice,
@@ -867,7 +916,8 @@ export function buildProposalPayload(draft) {
         suburb: details.suburb.trim(),
         state: details.state,
         postcode: details.postcode.trim(),
-        monthly_bill: details.monthlyBill ? toNumber(details.monthlyBill) : null,
+        // The server stores the bill to cents, so round here rather than reject extra decimals.
+        monthly_bill: details.monthlyBill ? Math.round(toNumber(details.monthlyBill) * 100) / 100 : null,
         system_details: {
             services,
             solar_size_kw: solarEnabled ? solarSizeKw(draft) : 0,
@@ -889,21 +939,24 @@ export function buildProposalPayload(draft) {
             panel_model: solarEnabled ? system.panelModel.trim() : '',
             panel_watts: solarEnabled ? toNumber(system.panelWatts) : 0,
             panel_count: solarEnabled ? toNumber(roof.panelCount) : 0,
-            inverter_type: system.inverterType || null,
-            inverter_model: system.inverterModel.trim(),
+            // An inverter only belongs to a proposal with solar or a battery.
+            inverter_type: solarEnabled || batteryEnabled ? (system.inverterType || null) : null,
+            inverter_model: solarEnabled || batteryEnabled ? system.inverterModel.trim() : '',
             battery_model: batteryEnabled ? system.batteryModel.trim() : '',
             battery_capacity_kwh: batteryEnabled ? toNumber(system.batteryCapacity) : 0,
             ev_charger_model: services.includes('ev_charger') ? (system.evChargerModel || '').trim() : '',
             heat_pump_model: services.includes('heat_pump') ? (system.heatPumpModel || '').trim() : '',
             air_con_model: services.includes('air_con') ? (system.airConModel || '').trim() : '',
+            // Roof and layout details only exist when solar is selected; the CER zone is kept for every proposal.
             roof: {
-                roof_type: roof.roofType || null,
-                pitch_direction: roof.pitchDirection.trim(),
-                shading: roof.shading,
-                usable_area_m2: roof.usableAreaM2 ? toNumber(roof.usableAreaM2) : null,
-                layout_notes: roof.layoutNotes.trim(),
+                roof_type: solarEnabled ? (roof.roofType || null) : null,
+                shading: solarEnabled ? roof.shading : 'none',
+                usable_area_m2: solarEnabled && roof.usableAreaM2 ? toNumber(roof.usableAreaM2) : null,
+                layout_notes: solarEnabled ? roof.layoutNotes.trim() : '',
                 cer_zone: roof.cerZone || 'auto',
-                designer: roof.designer || null,
+                designer: solarEnabled ? (roof.designer || null) : null,
+                // The satellite view is shown to the customer only when this is true.
+                show_satellite: roof.showSatellite !== false,
             },
             imagery: { status: ROOF_IMAGERY_STATUS },
             performance: performance.kw > 0 ? performanceToPayload(performance) : null,
@@ -911,6 +964,7 @@ export function buildProposalPayload(draft) {
                 optional_items: draft.items.map((item) => ({
                     name: item.name.trim(),
                     quantity: toNumber(item.quantity) || 1,
+                    unit: item.unit === 'm' ? 'm' : 'each',
                 })),
                 switchboard: {
                     needed: Boolean(draft.switchboard?.needed),
@@ -938,6 +992,13 @@ export function buildProposalPayload(draft) {
             gst_included: pricing.gstIncluded,
             deposit_due: pricing.depositDue,
             payment_type: pricing.paymentType,
+            // Null means the default split is used for that stage.
+            payment_schedule: pricing.paymentType === 'finance'
+                ? null
+                : {
+                    stock_delivery: optionalAmount(draft.prices.stockDelivery),
+                    balance: optionalAmount(draft.prices.balance),
+                },
             finance: pricing.finance
                 ? {
                     monthly_repayment: pricing.finance.monthlyRepayment,

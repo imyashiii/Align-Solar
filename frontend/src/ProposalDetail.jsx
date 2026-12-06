@@ -260,35 +260,39 @@ function ProposalDetails({ proposal, onProposalUpdated, onEditDraft, onProposalD
                     </dl>
                 </Section>
 
-                <Section title="Roof and layout">
-                    <dl className="proposal-fields">
-                        <DetailField label="Roof type" value={roofTypeLabel(roof.roof_type)} />
-                        <DetailField label="Pitch direction" value={roof.pitch_direction || (roof.tilt_degrees ? `${roof.tilt_degrees}°` : null)} />
-                        <DetailField label="Shading" value={labelFor(SHADING_LEVELS, roof.shading)} />
-                        <DetailField label="Usable roof area" value={withUnit(roof.usable_area_m2, 'm²')} />
-                        <DetailField label="Panels fitted" value={system.panel_count || null} />
-                        <DetailField
-                            label="CER rebate zone"
-                            value={
-                                !roof.cer_zone || roof.cer_zone === 'auto'
-                                    ? `Automatic · Zone ${cerZoneForPostcode(proposal.postcode, proposal.state)}`
-                                    : labelFor(CER_ZONE_OPTIONS, roof.cer_zone)
-                            }
-                        />
-                        <DetailField label="Layout notes" value={roof.layout_notes} wide />
-                    </dl>
-                    <RoofImageryPanel
-                        address={proposal.installation_address}
-                        suburb={proposal.suburb}
-                        state={proposal.state}
-                        postcode={proposal.postcode}
-                        panelWatts={system.panel_watts}
-                        designer={roof.designer}
-                        compact
-                    />
-                </Section>
+                {inferServicesFromSystem(system).includes('solar_pv') && (
+                    <Section title="Roof and layout">
+                        <dl className="proposal-fields">
+                            <DetailField label="Roof type" value={roofTypeLabel(roof.roof_type)} />
+                            <DetailField label="Shading" value={labelFor(SHADING_LEVELS, roof.shading)} />
+                            <DetailField label="Usable roof area" value={withUnit(roof.usable_area_m2, 'm²')} />
+                            <DetailField label="Panels fitted" value={system.panel_count || null} />
+                            <DetailField
+                                label="CER rebate zone"
+                                value={
+                                    !roof.cer_zone || roof.cer_zone === 'auto'
+                                        ? `Automatic · Zone ${cerZoneForPostcode(proposal.postcode, proposal.state)}`
+                                        : labelFor(CER_ZONE_OPTIONS, roof.cer_zone)
+                                }
+                            />
+                            <DetailField label="Layout notes" value={roof.layout_notes} wide />
+                        </dl>
+                        {roof.show_satellite !== false && (
+                            <RoofImageryPanel
+                                address={proposal.installation_address}
+                                suburb={proposal.suburb}
+                                state={proposal.state}
+                                postcode={proposal.postcode}
+                                panelWatts={system.panel_watts}
+                                designer={roof.designer}
+                                compact
+                            />
+                        )}
+                    </Section>
+                )}
 
-                <Section title="System">
+                {/* Without solar there is no Roof and layout card beside System, so System spans the row. */}
+                <Section title="System" wide={!inferServicesFromSystem(system).includes('solar_pv')}>
                     <dl className="proposal-fields">
                         <DetailField
                             label="Services"
@@ -297,12 +301,20 @@ function ProposalDetails({ proposal, onProposalUpdated, onEditDraft, onProposalD
                                 .join(', ')}
                             wide
                         />
-                        <DetailField label="Solar size" value={withUnit(system.solar_size_kw, 'kW')} />
-                        <DetailField label="Panel wattage" value={system.panel_watts ? withUnit(system.panel_watts, 'W each') : null} />
-                        <DetailField label="Solar brand" value={labelFor(SOLAR_BRANDS, system.panel_brand) || system.panel_brand} />
-                        <DetailField label="Panel model" value={system.panel_model} />
-                        <DetailField label="Inverter type" value={labelFor(INVERTER_TYPES, system.inverter_type)} />
-                        <DetailField label="Inverter model" value={system.inverter_model} />
+                        {inferServicesFromSystem(system).includes('solar_pv') && (
+                            <>
+                                <DetailField label="Solar size" value={withUnit(system.solar_size_kw, 'kW')} />
+                                <DetailField label="Panel wattage" value={system.panel_watts ? withUnit(system.panel_watts, 'W each') : null} />
+                                <DetailField label="Solar brand" value={labelFor(SOLAR_BRANDS, system.panel_brand) || system.panel_brand} />
+                                <DetailField label="Panel model" value={system.panel_model} />
+                            </>
+                        )}
+                        {['solar_pv', 'battery'].some((id) => inferServicesFromSystem(system).includes(id)) && (
+                            <>
+                                <DetailField label="Inverter type" value={labelFor(INVERTER_TYPES, system.inverter_type)} />
+                                <DetailField label="Inverter model" value={system.inverter_model} />
+                            </>
+                        )}
                         <DetailField label="Battery" value={formatBatteryCapacity(system.battery_capacity_kwh)} />
                         <DetailField label="Battery model" value={system.battery_model} />
                         {system.ev_charger_model && (
@@ -333,15 +345,17 @@ function ProposalDetails({ proposal, onProposalUpdated, onEditDraft, onProposalD
                     <QuoteSummaryCard pricing={normalizedPricing} />
                 </Section>
 
-                <Section title="Generation & savings" tag="Estimates" wide>
-                    {system.performance ? (
-                        <SavingsPanel performance={performanceFromSaved(system.performance)} />
-                    ) : (
-                        <p className="proposal-note">
-                            This proposal was saved before savings estimates were added. Edit and save it to calculate them.
-                        </p>
-                    )}
-                </Section>
+                {inferServicesFromSystem(system).includes('solar_pv') && (
+                    <Section title="Generation & savings" tag="Estimates" wide>
+                        {system.performance ? (
+                            <SavingsPanel performance={performanceFromSaved(system.performance)} />
+                        ) : (
+                            <p className="proposal-note">
+                                This proposal was saved before savings estimates were added. Edit and save it to calculate them.
+                            </p>
+                        )}
+                    </Section>
+                )}
 
                 <Section title="Customer signature & deposit" wide>
                     {isSigned ? (

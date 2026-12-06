@@ -94,7 +94,7 @@ def deposit_amount(proposal: Proposal) -> Decimal:
             amount = Decimal(str(pricing.get("deposit_due")))
         else:
             total = Decimal(str(pricing.get("estimated_total") or 0))
-            amount = min(Decimal("200"), total) if total > 0 else Decimal("0")
+            amount = min(Decimal("100"), total) if total > 0 else Decimal("0")
     except (InvalidOperation, ValueError):
         return Decimal("0")
     return max(Decimal("0"), amount.quantize(Decimal("0.01")))
